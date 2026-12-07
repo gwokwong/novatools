@@ -1,0 +1,127 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { LoaderCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
+import { apiPost } from "@/lib/client-api";
+import { countWords } from "@/lib/utils";
+
+interface DetectResponse {
+  result: {
+    score: number;
+    verdict: "human" | "mixed" | "likely-ai";
+    sentences: { text: string; aiProbability: number }[];
+    notes: string;
+  };
+}
+
+function sentenceColor(p: number) {
+  if (p >= 70) return "bg-red-100 text-red-900";
+  if (p >= 40) return "bg-amber-100 text-amber-900";
+  return "bg-emerald-100 text-emerald-900";
+}
+
+export function DetectClient() {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<DetectResponse["result"] | null>(null);
+
+  const cost = useMemo(() => Math.max(1, Math.ceil(countWords(text) / 1000)), [text]);
+
+  async function run() {
+    if (!text.trim()) return;
+    setBusy(true);
+    try {
+      const data = await apiPost<DetectResponse>("/api/tools/detect", { text });
+      setResult(data.result);
+    } catch {
+      // handled
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const verdictLabel =
+    result?.verdict === "likely-ai"
+      ? "Likely AI-generated"
+      : result?.verdict === "mixed"
+        ? "Mixed signals"
+        : "Likely human-written";
+
+  return (
+    <div className="space-y-4">
+      <Textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Paste the text you want to analyze (max ~40,000 words)…"
+        className="min-h-48"
+      />
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {countWords(text).toLocaleString("en-US")} words — cost: {cost} credit
+          {cost > 1 ? "s" : ""} (per 1,000 words)
+        </p>
+        <Button onClick={run} disabled={!text.trim() || busy}>
+          {busy ? <LoaderCircle className="animate-spin" /> : "Analyze"}
+        </Button>
+      </div>
+
+      {result && (
+        <div className="space-y-4 rounded-xl border p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Badge
+              variant={
+                result.verdict === "likely-ai"
+                  ? "destructive"
+                  : result.verdict === "mixed"
+                    ? "warning"
+                    : "success"
+              }
+            >
+              {verdictLabel}
+            </Badge>
+            <span className="text-2xl font-bold">{result.score}% AI-likelihood</span>
+          </div>
+          <Progress value={result.score} />
+          {result.notes && (
+            <p className="text-sm text-muted-foreground">{result.notes}</p>
+          )}
+          <div>
+            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Sentence-level estimate
+            </p>
+            <p className="text-sm leading-8">
+              {result.sentences.map((s, i) => (
+                <span
+                  key={i}
+                  title={`${s.aiProbability}% AI-likelihood`}
+                  className={`mx-0.5 rounded px-1 py-0.5 ${sentenceColor(s.aiProbability)}`}
+                >
+                  {s.text}
+                </span>
+              ))}
+            </p>
+            <div className="mt-2 flex gap-3 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <span className="inline-block size-3 rounded bg-emerald-200" /> human-like
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="inline-block size-3 rounded bg-amber-200" /> mixed
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="inline-block size-3 rounded bg-red-200" /> AI-like
+              </span>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Detection is a probabilistic estimate, not proof. Never accuse anyone based
+            on a detector score alone.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

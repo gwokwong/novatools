@@ -1,0 +1,95 @@
+import Link from "next/link";
+import { ChevronRight, Coins } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+/**
+ * Shared layout for tool pages: breadcrumb, title + cost badge, the tool UI,
+ * then SEO sections (how it works, FAQ with JSON-LD).
+ */
+export function ToolPageShell({
+  toolName,
+  toolHref,
+  intro,
+  costLabel,
+  children,
+  howItWorks,
+  faqs,
+}: {
+  toolName: string;
+  toolHref: string;
+  intro: string;
+  costLabel: string;
+  children: React.ReactNode;
+  howItWorks: string[];
+  faqs: FaqItem[];
+}) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <nav className="mb-4 flex items-center gap-1 text-sm text-muted-foreground">
+        <Link href="/" className="hover:text-foreground">
+          Home
+        </Link>
+        <ChevronRight className="size-3.5" />
+        <Link href={toolHref} className="text-foreground">
+          {toolName}
+        </Link>
+      </nav>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-3xl font-bold tracking-tight">{toolName}</h1>
+        <Badge variant="secondary" className="gap-1">
+          <Coins className="size-3 text-amber-500" /> {costLabel}
+        </Badge>
+      </div>
+      <p className="mt-3 max-w-2xl text-muted-foreground">{intro}</p>
+
+      <Card className="mt-8 p-6">{children}</Card>
+
+      <section className="mt-14">
+        <h2 className="text-xl font-bold">How it works</h2>
+        <ol className="mt-4 space-y-3">
+          {howItWorks.map((step, i) => (
+            <li key={i} className="flex gap-3 text-sm text-muted-foreground">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-primary">
+                {i + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="text-xl font-bold">Frequently asked questions</h2>
+        <div className="mt-4 space-y-4">
+          {faqs.map((f) => (
+            <div key={f.q} className="rounded-lg border p-4">
+              <p className="font-medium">{f.q}</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

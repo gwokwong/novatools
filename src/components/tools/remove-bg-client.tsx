@@ -1,0 +1,114 @@
+"use client";
+
+import { useState } from "react";
+import { Download, LoaderCircle } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { UploadZone, type UploadedImage } from "@/components/shared/upload-zone";
+import {
+  apiPost,
+  dataUrlToBase64,
+  downloadDataUrl,
+  fetchAsDataUrl,
+  mimeTypeFromDataUrl,
+} from "@/lib/client-api";
+
+interface RemoveBgResponse {
+  imageUrl: string;
+  creditsSpent: number;
+  balance: number;
+  mock: boolean;
+}
+
+export function RemoveBgClient() {
+  const [image, setImage] = useState<UploadedImage | null>(null);
+  const [result, setResult] = useState<RemoveBgResponse | null>(null);
+  const [resultDataUrl, setResultDataUrl] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function handleFiles(files: UploadedImage[]) {
+    setImage(files[0] ?? null);
+    setResult(null);
+    setResultDataUrl(null);
+  }
+
+  async function run() {
+    if (!image) return;
+    setBusy(true);
+    try {
+      const data = await apiPost<RemoveBgResponse>("/api/tools/remove-bg", {
+        imageBase64: dataUrlToBase64(image.base64),
+        mimeType: mimeTypeFromDataUrl(image.base64),
+      });
+      const dataUrl = await fetchAsDataUrl(data.imageUrl);
+      setResult(data);
+      setResultDataUrl(dataUrl);
+      if (data.mock) {
+        toast.warning("Mock mode", {
+          description: "Set REPLICATE_API_TOKEN for production-quality results.",
+        });
+      }
+      toast.success(`Done — ${data.creditsSpent} credit used, ${data.balance} left`);
+    } catch {
+      // toast already shown by apiPost
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <div>
+        <UploadZone
+          onFiles={handleFiles}
+          label="Upload a photo"
+          hint="PNG, JPG or WebP — up to 10 MB"
+        />
+        <Button className="mt-4 w-full" onClick={run} disabled={!image || busy}>
+          {busy ? (
+            <>
+              <LoaderCircle className="animate-spin" /> Removing background…
+            </>
+          ) : (
+            "Remove background (1 credit)"
+          )}
+        </Button>
+      </div>
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-4">
+        {result && resultDataUrl && image ? (
+          <>
+            <div className="flex w-full gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={image.previewUrl}
+                alt="original"
+                className="max-h-64 w-1/2 rounded-lg border object-contain"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={resultDataUrl}
+                alt="result"
+                className="max-h-64 w-1/2 rounded-lg border bg-[repeating-conic-gradient(#e5e7eb_0%_25%,white_0%_50%)] bg-[length:16px_16px] object-contain"
+              />
+            </div>
+            <div className="mt-4 flex items-center gap-2">
+              {result.mock && <Badge variant="warning">mock output</Badge>}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => downloadDataUrl(resultDataUrl, "no-background.png")}
+              >
+                <Download className="size-4" /> Download PNG
+              </Button>
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Your transparent PNG will appear here
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
