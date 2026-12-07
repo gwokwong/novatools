@@ -10,6 +10,12 @@ export async function middleware(req: NextRequest) {
   const isProtectedApi = PROTECTED_APIS.some((p) => pathname.startsWith(p));
   if (!isProtectedPage && !isProtectedApi) return NextResponse.next();
 
+  // The pack catalog on the checkout endpoint is public (pricing page).
+  // Only the POST (buy) requires a session.
+  if (pathname === "/api/billing/checkout" && req.method === "GET") {
+    return NextResponse.next();
+  }
+
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   const session = token ? await verifySessionToken(token) : null;
 

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { useI18n } from "@/lib/i18n/provider";
 import { apiPost } from "@/lib/client-api";
 import { countWords } from "@/lib/utils";
 
@@ -25,6 +26,7 @@ function sentenceColor(p: number) {
 }
 
 export function DetectClient() {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<DetectResponse["result"] | null>(null);
@@ -44,28 +46,32 @@ export function DetectClient() {
     }
   }
 
+  const ns = "tools.detect.client";
   const verdictLabel =
     result?.verdict === "likely-ai"
-      ? "Likely AI-generated"
+      ? t(`${ns}.verdictAi`)
       : result?.verdict === "mixed"
-        ? "Mixed signals"
-        : "Likely human-written";
+        ? t(`${ns}.verdictMixed`)
+        : t(`${ns}.verdictHuman`);
 
   return (
     <div className="space-y-4">
       <Textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Paste the text you want to analyze (max ~40,000 words)…"
+        placeholder={t(`${ns}.placeholder`)}
         className="min-h-48"
       />
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          {countWords(text).toLocaleString("en-US")} words — cost: {cost} credit
-          {cost > 1 ? "s" : ""} (per 1,000 words)
+          {t(`${ns}.costLine`, {
+            words: countWords(text).toLocaleString("en-US"),
+            cost,
+            plural: cost > 1 ? "s" : "",
+          })}
         </p>
         <Button onClick={run} disabled={!text.trim() || busy}>
-          {busy ? <LoaderCircle className="animate-spin" /> : "Analyze"}
+          {busy ? <LoaderCircle className="animate-spin" /> : t(`${ns}.analyze`)}
         </Button>
       </div>
 
@@ -83,7 +89,10 @@ export function DetectClient() {
             >
               {verdictLabel}
             </Badge>
-            <span className="text-2xl font-bold">{result.score}% AI-likelihood</span>
+            <span className="text-2xl font-bold">
+              {result.score}
+              {t(`${ns}.aiLikelihood`)}
+            </span>
           </div>
           <Progress value={result.score} />
           {result.notes && (
@@ -91,13 +100,13 @@ export function DetectClient() {
           )}
           <div>
             <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Sentence-level estimate
+              {t(`${ns}.sentenceLevel`)}
             </p>
             <p className="text-sm leading-8">
               {result.sentences.map((s, i) => (
                 <span
                   key={i}
-                  title={`${s.aiProbability}% AI-likelihood`}
+                  title={`${s.aiProbability}%`}
                   className={`mx-0.5 rounded px-1 py-0.5 ${sentenceColor(s.aiProbability)}`}
                 >
                   {s.text}
@@ -106,20 +115,20 @@ export function DetectClient() {
             </p>
             <div className="mt-2 flex gap-3 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
-                <span className="inline-block size-3 rounded bg-emerald-200" /> human-like
+                <span className="inline-block size-3 rounded bg-emerald-200" />{" "}
+                {t(`${ns}.legendHuman`)}
               </span>
               <span className="flex items-center gap-1">
-                <span className="inline-block size-3 rounded bg-amber-200" /> mixed
+                <span className="inline-block size-3 rounded bg-amber-200" />{" "}
+                {t(`${ns}.legendMixed`)}
               </span>
               <span className="flex items-center gap-1">
-                <span className="inline-block size-3 rounded bg-red-200" /> AI-like
+                <span className="inline-block size-3 rounded bg-red-200" />{" "}
+                {t(`${ns}.legendAi`)}
               </span>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Detection is a probabilistic estimate, not proof. Never accuse anyone based
-            on a detector score alone.
-          </p>
+          <p className="text-xs text-muted-foreground">{t(`${ns}.disclaimer`)}</p>
         </div>
       )}
     </div>

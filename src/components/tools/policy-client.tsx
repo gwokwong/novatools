@@ -6,26 +6,15 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useI18n } from "@/lib/i18n/provider";
 import { apiPost, downloadText } from "@/lib/client-api";
 import { cn } from "@/lib/utils";
 
-const SITE_TYPES = [
-  { id: "website", name: "Website / landing page" },
-  { id: "saas", name: "SaaS / web app" },
-  { id: "ecommerce", name: "E-commerce store" },
-  { id: "mobile-app", name: "Mobile app" },
-  { id: "blog", name: "Blog / content site" },
-];
-
-const DATA_OPTIONS = [
-  { id: "analytics", name: "Analytics" },
-  { id: "cookies", name: "Cookies / tracking" },
-  { id: "payment", name: "Payments (3rd party)" },
-  { id: "account", name: "User accounts" },
-  { id: "marketing", name: "Marketing emails" },
-];
+const SITE_TYPE_IDS = ["website", "saas", "ecommerce", "mobile-app", "blog"] as const;
+const DATA_IDS = ["analytics", "cookies", "payment", "account", "marketing"] as const;
 
 export function PolicyClient() {
+  const { t } = useI18n();
   const [companyName, setCompanyName] = useState("");
   const [website, setWebsite] = useState("");
   const [contactEmail, setContactEmail] = useState("");
@@ -42,7 +31,7 @@ export function PolicyClient() {
 
   async function run() {
     if (!companyName || jurisdictions.length === 0) {
-      toast.error("Company name and at least one jurisdiction are required");
+      toast.error(t("tools.policy.client.fillError"));
       return;
     }
     setBusy(true);
@@ -67,52 +56,54 @@ export function PolicyClient() {
     }
   }
 
+  const ns = "tools.policy.client";
+
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-2">
-          <Label>Company / site name *</Label>
+          <Label>{t(`${ns}.company`)}</Label>
           <Input
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
-            placeholder="Acme Inc."
+            placeholder={t(`${ns}.companyPh`)}
           />
         </div>
         <div className="space-y-2">
-          <Label>Website</Label>
+          <Label>{t(`${ns}.website`)}</Label>
           <Input
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
-            placeholder="https://example.com"
+            placeholder={t(`${ns}.websitePh`)}
           />
         </div>
         <div className="space-y-2">
-          <Label>Contact email</Label>
+          <Label>{t(`${ns}.contactEmail`)}</Label>
           <Input
             value={contactEmail}
             onChange={(e) => setContactEmail(e.target.value)}
-            placeholder="legal@example.com"
+            placeholder={t(`${ns}.contactEmailPh`)}
             type="email"
           />
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label>Business type</Label>
+        <Label>{t(`${ns}.siteType`)}</Label>
         <div className="flex flex-wrap gap-2">
-          {SITE_TYPES.map((t) => (
+          {SITE_TYPE_IDS.map((id) => (
             <button
-              key={t.id}
+              key={id}
               type="button"
-              onClick={() => setSiteType(t.id)}
+              onClick={() => setSiteType(id)}
               className={cn(
                 "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                siteType === t.id
+                siteType === id
                   ? "border-primary bg-accent text-primary"
                   : "text-muted-foreground hover:border-primary/50",
               )}
             >
-              {t.name}
+              {t(`${ns}.siteTypes.${id}`)}
             </button>
           ))}
         </div>
@@ -120,27 +111,27 @@ export function PolicyClient() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label>Data you collect</Label>
+          <Label>{t(`${ns}.dataCollect`)}</Label>
           <div className="flex flex-wrap gap-2">
-            {DATA_OPTIONS.map((d) => (
+            {DATA_IDS.map((id) => (
               <button
-                key={d.id}
+                key={id}
                 type="button"
-                onClick={() => toggle(dataCollected, setDataCollected, d.id)}
+                onClick={() => toggle(dataCollected, setDataCollected, id)}
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                  dataCollected.includes(d.id)
+                  dataCollected.includes(id)
                     ? "border-primary bg-accent text-primary"
                     : "text-muted-foreground hover:border-primary/50",
                 )}
               >
-                {d.name}
+                {t(`${ns}.dataOptions.${id}`)}
               </button>
             ))}
           </div>
         </div>
         <div className="space-y-2">
-          <Label>Jurisdictions *</Label>
+          <Label>{t(`${ns}.jurisdictions`)}</Label>
           <div className="flex flex-wrap gap-2">
             {["gdpr", "ccpa"].map((j) => (
               <button
@@ -164,10 +155,10 @@ export function PolicyClient() {
       <Button onClick={run} disabled={busy || !companyName} className="w-full">
         {busy ? (
           <>
-            <LoaderCircle className="animate-spin" /> Drafting documents…
+            <LoaderCircle className="animate-spin" /> {t(`${ns}.running`)}
           </>
         ) : (
-          "Generate Privacy Policy + Terms (5 credits)"
+          t(`${ns}.button`)
         )}
       </Button>
 
@@ -188,10 +179,10 @@ export function PolicyClient() {
                         size="sm"
                         onClick={() => {
                           void navigator.clipboard.writeText(doc.content!);
-                          toast.success("Copied");
+                          toast.success(t("common.copied"));
                         }}
                       >
-                        <Copy className="size-4" /> Copy
+                        <Copy className="size-4" /> {t("common.copy")}
                       </Button>
                       <Button
                         variant="ghost"
@@ -214,10 +205,7 @@ export function PolicyClient() {
                 </div>
               ),
           )}
-          <p className="text-xs text-muted-foreground">
-            These drafts are a starting point, not legal advice. Have a lawyer review
-            before publishing, especially if you process sensitive data.
-          </p>
+          <p className="text-xs text-muted-foreground">{t(`${ns}.disclaimer`)}</p>
         </div>
       )}
     </div>

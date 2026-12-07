@@ -15,25 +15,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useI18n } from "@/lib/i18n/provider";
 import { apiPost } from "@/lib/client-api";
 
-const PLATFORMS = [
-  { id: "instagram", name: "Instagram captions" },
-  { id: "tiktok", name: "TikTok hooks" },
-  { id: "ad-headlines", name: "Ad headlines" },
-  { id: "product-description", name: "Product descriptions" },
-  { id: "hashtags", name: "Hashtag sets" },
-];
+const PLATFORM_IDS = [
+  "instagram",
+  "tiktok",
+  "ad-headlines",
+  "product-description",
+  "hashtags",
+] as const;
 
-const PLATFORM_LABEL: Record<string, string> = Object.fromEntries(
-  PLATFORMS.map((p) => [p.id, p.name]),
-);
+const TONE_IDS = ["friendly", "premium", "playful", "bold", "minimal"] as const;
 
 interface CopyResponse {
   results: { platform: string; variants: { text: string }[] }[];
 }
 
 export function CopyClient() {
+  const { t } = useI18n();
   const [productName, setProductName] = useState("");
   const [description, setDescription] = useState("");
   const [audience, setAudience] = useState("");
@@ -50,7 +50,7 @@ export function CopyClient() {
 
   async function run() {
     if (!productName || !description || platforms.length === 0) {
-      toast.error("Fill in product name/description and pick at least one format");
+      toast.error(t("tools.copy.client.fillError"));
       return;
     }
     setBusy(true);
@@ -70,66 +70,68 @@ export function CopyClient() {
     }
   }
 
+  const ns = "tools.copy.client";
+
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label>Product name *</Label>
+          <Label>{t(`${ns}.productName`)}</Label>
           <Input
             value={productName}
             onChange={(e) => setProductName(e.target.value)}
-            placeholder="e.g. AeroFit Pro smart jump rope"
+            placeholder={t(`${ns}.productNamePh`)}
           />
         </div>
         <div className="space-y-2">
-          <Label>Target audience</Label>
+          <Label>{t(`${ns}.audience`)}</Label>
           <Input
             value={audience}
             onChange={(e) => setAudience(e.target.value)}
-            placeholder="e.g. busy professionals who home-workout"
+            placeholder={t(`${ns}.audiencePh`)}
           />
         </div>
       </div>
       <div className="space-y-2">
-        <Label>Product description *</Label>
+        <Label>{t(`${ns}.description`)}</Label>
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Key features, benefits, price point, what makes it different…"
+          placeholder={t(`${ns}.descriptionPh`)}
           className="min-h-24"
         />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label>Tone</Label>
+          <Label>{t(`${ns}.tone`)}</Label>
           <Select value={tone} onValueChange={setTone}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="friendly">Friendly</SelectItem>
-              <SelectItem value="premium">Premium</SelectItem>
-              <SelectItem value="playful">Playful</SelectItem>
-              <SelectItem value="bold">Bold</SelectItem>
-              <SelectItem value="minimal">Minimal</SelectItem>
+              {TONE_IDS.map((id) => (
+                <SelectItem key={id} value={id}>
+                  {t(`${ns}.tones.${id}`)}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">
-          <Label>Formats (pick one or more)</Label>
+          <Label>{t(`${ns}.formats`)}</Label>
           <div className="flex flex-wrap gap-2">
-            {PLATFORMS.map((p) => (
+            {PLATFORM_IDS.map((id) => (
               <button
-                key={p.id}
+                key={id}
                 type="button"
-                onClick={() => togglePlatform(p.id)}
+                onClick={() => togglePlatform(id)}
                 className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  platforms.includes(p.id)
+                  platforms.includes(id)
                     ? "border-primary bg-accent text-primary"
                     : "text-muted-foreground hover:border-primary/50"
                 }`}
               >
-                {p.name}
+                {t(`${ns}.platforms.${id}`)}
               </button>
             ))}
           </div>
@@ -143,16 +145,20 @@ export function CopyClient() {
       >
         {busy ? (
           <>
-            <LoaderCircle className="animate-spin" /> Writing copy…
+            <LoaderCircle className="animate-spin" /> {t(`${ns}.running`)}
           </>
         ) : (
-          "Generate 5 variants per format (1 credit)"
+          t(`${ns}.button`)
         )}
       </Button>
 
       {results.map((group) => (
         <div key={group.platform} className="rounded-xl border p-4">
-          <p className="mb-3 font-semibold">{PLATFORM_LABEL[group.platform] ?? group.platform}</p>
+          <p className="mb-3 font-semibold">
+            {t(`${ns}.platforms.${group.platform}`) !== group.platform
+              ? t(`${ns}.platforms.${group.platform}`)
+              : group.platform}
+          </p>
           <div className="space-y-2">
             {group.variants.map((v, i) => (
               <div
@@ -166,7 +172,7 @@ export function CopyClient() {
                   className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
                   onClick={() => {
                     void navigator.clipboard.writeText(v.text);
-                    toast.success("Copied");
+                    toast.success(t("common.copied"));
                   }}
                 >
                   <Copy className="size-4" />
@@ -175,7 +181,7 @@ export function CopyClient() {
             ))}
           </div>
           <Badge variant="secondary" className="mt-3">
-            {group.variants.length} variants
+            {t(`${ns}.variantsBadge`, { count: group.variants.length })}
           </Badge>
         </div>
       ))}

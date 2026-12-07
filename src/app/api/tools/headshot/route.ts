@@ -7,7 +7,7 @@ import { getBalance, refundCredits, spendCredits } from "@/lib/credits";
 import { handleApi, requireSession } from "@/lib/api";
 import { newId } from "@/lib/auth";
 import { TOOL_COSTS } from "@/lib/pricing";
-import { startHeadshotTraining } from "@/lib/ai/image";
+import { prepareImageForAi, startHeadshotTraining } from "@/lib/ai/image";
 
 export const maxDuration = 60;
 
@@ -39,12 +39,13 @@ export async function POST(req: Request) {
     const jobId = newId();
     const triggerWord = `p${jobId.replaceAll("-", "").slice(0, 10)}`;
 
-    // pack uploads into a zip for the trainer
+    // Downscale each training photo before packing — trainers reject huge
+    // inputs and 12 × 10 MB uploads would blow the memory budget.
     const zip = new JSZip();
-    body.images.forEach((img, i) => {
-      const ext = img.mimeType === "image/png" ? "png" : img.mimeType === "image/webp" ? "webp" : "jpg";
-      zip.file(`img_${i}.${ext}`, img.base64, { base64: true });
-    });
+    for (const [i, img] of body.images.entries()) {
+      const prepared = await prepareImageForAi(img.base64, img.mimeType, 1024);
+      zip.file(`img_${i}.jpg`, prepared.base64, { base64: true });
+    }
     const zipBuffer = await zip.generateAsync({ type: "base64" });
 
     try {

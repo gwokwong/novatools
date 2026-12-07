@@ -14,13 +14,8 @@ import {
 } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { UploadZone, type UploadedImage } from "@/components/shared/upload-zone";
+import { useI18n } from "@/lib/i18n/provider";
 import { apiGet, apiPost, fetchAsDataUrl } from "@/lib/client-api";
-
-const STYLES = [
-  { id: "corporate", name: "Corporate (suit, studio)" },
-  { id: "creative", name: "Creative (casual, color backdrop)" },
-  { id: "outdoor", name: "Outdoor (golden hour)" },
-];
 
 interface JobResponse {
   jobId: string;
@@ -38,6 +33,7 @@ interface JobStatus {
 }
 
 export function HeadshotClient() {
+  const { t } = useI18n();
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [style, setStyle] = useState("corporate");
   const [busy, setBusy] = useState(false);
@@ -55,7 +51,7 @@ export function HeadshotClient() {
 
   async function start() {
     if (images.length < 4) {
-      toast.error("Upload at least 4 photos (ideally 6-10)");
+      toast.error(t("tools.headshot.client.needMore"));
       return;
     }
     setBusy(true);
@@ -73,8 +69,8 @@ export function HeadshotClient() {
       setProgress({ generated: 0, total: 8 });
       toast.info(
         data.status === "training"
-          ? "Training started — this usually takes 15-20 minutes. You can leave this page and come back."
-          : "Generating headshots…",
+          ? t("tools.headshot.client.startedTraining")
+          : t("tools.headshot.client.startedGenerating"),
       );
       poll(data.jobId);
       timerRef.current = setInterval(() => poll(data.jobId), 15_000);
@@ -95,9 +91,11 @@ export function HeadshotClient() {
       if (job.status === "succeeded" || job.status === "failed") {
         if (timerRef.current) clearInterval(timerRef.current);
         if (job.status === "succeeded") {
-          toast.success(`Done! ${job.images.length} headshots generated.`);
+          toast.success(
+            t("tools.headshot.client.doneToast", { count: job.images.length }),
+          );
         } else {
-          toast.error(job.error ?? "Headshot generation failed — credits refunded.");
+          toast.error(job.error ?? t("tools.headshot.client.failedToast"));
         }
       }
     } catch {
@@ -105,35 +103,41 @@ export function HeadshotClient() {
     }
   }
 
+  const ns = "tools.headshot.client";
+  const styleNames: Record<string, string> = {
+    corporate: t(`${ns}.styles.corporate`),
+    creative: t(`${ns}.styles.creative`),
+    outdoor: t(`${ns}.styles.outdoor`),
+  };
+
   const statusLabel =
     phase === "training"
-      ? "Training your AI model (15-20 min)…"
+      ? t(`${ns}.trainingStatus`)
       : phase === "generating"
-        ? `Generating headshots (${progress.generated}/${progress.total})…`
+        ? t(`${ns}.generatingStatus`, {
+            generated: progress.generated,
+            total: progress.total,
+          })
         : phase;
 
   return (
     <div className="space-y-6">
       <div className="rounded-lg border bg-accent/50 p-4 text-sm">
-        <p className="font-medium">How it works</p>
-        <p className="mt-1 text-muted-foreground">
-          Upload 4-12 varied selfies (different angles/backgrounds, no sunglasses). We
-          fine-tune an AI model on your face, then generate 8 professional headshots.
-          Training takes ~15-20 minutes; keep this tab open or come back later.
-        </p>
+        <p className="font-medium">{t(`${ns}.howTitle`)}</p>
+        <p className="mt-1 text-muted-foreground">{t(`${ns}.howBody`)}</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <Label>Headshot style</Label>
+          <Label>{t(`${ns}.style`)}</Label>
           <Select value={style} onValueChange={setStyle}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {STYLES.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.name}
+              {Object.entries(styleNames).map(([id, name]) => (
+                <SelectItem key={id} value={id}>
+                  {name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -147,20 +151,22 @@ export function HeadshotClient() {
         onFiles={(files) => {
           setImages(files);
           if (files.length > 0 && files.length < 4) {
-            toast.warning(`Only ${files.length} photos selected — at least 4 needed`);
+            toast.warning(
+              t(`${ns}.tooFew`, { count: files.length }),
+            );
           }
         }}
-        label="Upload 4-12 selfies"
-        hint="Different angles & backgrounds work best. 100 credits per job (8 headshots)."
+        label={t(`${ns}.uploadLabel`)}
+        hint={t(`${ns}.uploadHint`)}
       />
 
       <Button onClick={start} disabled={busy || images.length < 4} className="w-full">
         {busy ? (
           <>
-            <LoaderCircle className="animate-spin" /> Starting…
+            <LoaderCircle className="animate-spin" /> {t(`${ns}.starting`)}
           </>
         ) : (
-          "Generate headshots (100 credits)"
+          t(`${ns}.button`)
         )}
       </Button>
 
@@ -171,7 +177,11 @@ export function HeadshotClient() {
             {statusLabel}
           </p>
           <Progress value={(progress.generated / progress.total) * 100} />
-          <p className="text-xs text-muted-foreground">Job id: {jobId}</p>
+          {jobId && (
+            <p className="text-xs text-muted-foreground">
+              {t(`${ns}.jobLabel`, { jobId })}
+            </p>
+          )}
         </div>
       )}
 

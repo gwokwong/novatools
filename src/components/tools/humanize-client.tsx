@@ -13,17 +13,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useI18n } from "@/lib/i18n/provider";
 import { apiPost, downloadText } from "@/lib/client-api";
 import { countWords } from "@/lib/utils";
 
-const TONES = [
-  { id: "neutral", name: "Neutral" },
-  { id: "casual", name: "Casual" },
-  { id: "professional", name: "Professional" },
-  { id: "academic", name: "Academic" },
-];
+const TONE_IDS = ["neutral", "casual", "professional", "academic"] as const;
 
 export function HumanizeClient() {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [tone, setTone] = useState("neutral");
   const [busy, setBusy] = useState(false);
@@ -47,19 +44,21 @@ export function HumanizeClient() {
     }
   }
 
+  const ns = "tools.humanize.client";
+
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label>Tone</Label>
+          <Label>{t(`${ns}.tone`)}</Label>
           <Select value={tone} onValueChange={setTone}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {TONES.map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {t.name}
+              {TONE_IDS.map((id) => (
+                <SelectItem key={id} value={id}>
+                  {t(`${ns}.tones.${id}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -68,28 +67,27 @@ export function HumanizeClient() {
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <Label>Original (AI-generated) text</Label>
+          <Label>{t(`${ns}.original`)}</Label>
           <Textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Paste AI-generated text here…"
+            placeholder={t(`${ns}.placeholderIn`)}
             className="min-h-64"
           />
         </div>
         <div className="space-y-2">
-          <Label>Humanized output</Label>
+          <Label>{t(`${ns}.output`)}</Label>
           <Textarea
             value={rewritten ?? ""}
             onChange={(e) => setRewritten(e.target.value)}
-            placeholder="Result appears here — also editable"
+            placeholder={t(`${ns}.placeholderOut`)}
             className="min-h-64"
           />
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          {countWords(text).toLocaleString("en-US")} words — cost: {cost} credits (2 per
-          1,000 words)
+          {t(`${ns}.costLine`, { words: countWords(text).toLocaleString("en-US"), cost })}
         </p>
         <div className="flex gap-2">
           {rewritten && (
@@ -99,27 +97,27 @@ export function HumanizeClient() {
                 size="sm"
                 onClick={() => {
                   void navigator.clipboard.writeText(rewritten);
-                  toast.success("Copied to clipboard");
+                  toast.success(t("common.copied"));
                 }}
               >
-                <Copy className="size-4" /> Copy
+                <Copy className="size-4" /> {t("common.copy")}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => downloadText(rewritten, "humanized.txt")}
               >
-                <Download className="size-4" /> Download
+                <Download className="size-4" /> {t("common.download")}
               </Button>
             </>
           )}
           <Button onClick={run} disabled={!text.trim() || busy}>
             {busy ? (
               <>
-                <LoaderCircle className="animate-spin" /> Humanizing…
+                <LoaderCircle className="animate-spin" /> {t(`${ns}.running`)}
               </>
             ) : (
-              "Humanize text"
+              t(`${ns}.button`)
             )}
           </Button>
         </div>

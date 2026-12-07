@@ -1,28 +1,45 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { getLocale, translator } from "@/lib/i18n/server";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: `Terms of service for using ${site.name}.`,
-  alternates: { canonical: "/terms-of-service" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const tr = translator(locale);
+  return { title: tr("legal.termsTitle") };
+}
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const locale = await getLocale();
+  const tr = translator(locale);
+  const date = new Date().toLocaleDateString(
+    locale === "zh" ? "zh-CN" : "en-US",
+    { year: "numeric", month: "long", day: "numeric" },
+  );
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="text-3xl font-bold">Terms of Service</h1>
+      <h1 className="text-3xl font-bold">{tr("legal.termsTitle")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Last updated: {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+        {tr("legal.lastUpdated", { date })}
       </p>
       <div className="mt-8 space-y-6 text-sm leading-relaxed [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-semibold [&_p]:text-muted-foreground">
         <p>
-          This is a template. Replace bracketed placeholders and have counsel review.
-          Generate your own with our{" "}
-          <a href="/privacy-policy-generator" className="text-primary hover:underline">
-            Privacy Policy &amp; Terms Generator
-          </a>
+          {tr("legal.templateNote")}{" "}
+          <Link href="/privacy-policy-generator" className="text-primary hover:underline">
+            {tr("legal.generatorLink")}
+          </Link>
           .
         </p>
+        {locale === "zh" && (
+          <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-amber-600 dark:text-amber-400">
+            以下模板正文为英文。正式使用前请替换占位符并译为你的业务语言，或使用
+            <Link href="/privacy-policy-generator" className="mx-1 text-primary hover:underline">
+              政策生成器
+            </Link>
+            生成中文版本。
+          </p>
+        )}
         <h2>1. Acceptance</h2>
         <p>
           By using {site.name} you agree to these terms. If you don&apos;t agree, don&apos;t
@@ -33,7 +50,7 @@ export default function TermsPage() {
           {site.name} provides AI-powered tools (image processing, text analysis and
           generation, document drafting) billed via prepaid credits.
         </p>
-        <h2>3. Credits & payments</h2>
+        <h2>3. Credits &amp; payments</h2>
         <p>
           Credits are prepaid, non-transferable, and never expire. Tool failures are
           refunded automatically. Payments are processed by Creem; prices include

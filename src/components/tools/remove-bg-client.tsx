@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UploadZone, type UploadedImage } from "@/components/shared/upload-zone";
+import { useI18n } from "@/lib/i18n/provider";
 import {
   apiPost,
   dataUrlToBase64,
@@ -22,6 +23,7 @@ interface RemoveBgResponse {
 }
 
 export function RemoveBgClient() {
+  const { t } = useI18n();
   const [image, setImage] = useState<UploadedImage | null>(null);
   const [result, setResult] = useState<RemoveBgResponse | null>(null);
   const [resultDataUrl, setResultDataUrl] = useState<string | null>(null);
@@ -45,11 +47,14 @@ export function RemoveBgClient() {
       setResult(data);
       setResultDataUrl(dataUrl);
       if (data.mock) {
-        toast.warning("Mock mode", {
-          description: "Set REPLICATE_API_TOKEN for production-quality results.",
-        });
+        toast.warning(t("tools.remove-bg.client.mockWarn"));
       }
-      toast.success(`Done — ${data.creditsSpent} credit used, ${data.balance} left`);
+      toast.success(
+        t("tools.remove-bg.client.doneToast", {
+          cost: data.creditsSpent,
+          balance: data.balance,
+        }),
+      );
     } catch {
       // toast already shown by apiPost
     } finally {
@@ -62,16 +67,16 @@ export function RemoveBgClient() {
       <div>
         <UploadZone
           onFiles={handleFiles}
-          label="Upload a photo"
-          hint="PNG, JPG or WebP — up to 10 MB"
+          label={t("tools.remove-bg.client.uploadLabel")}
+          hint={t("tools.remove-bg.client.uploadHint")}
         />
         <Button className="mt-4 w-full" onClick={run} disabled={!image || busy}>
           {busy ? (
             <>
-              <LoaderCircle className="animate-spin" /> Removing background…
+              <LoaderCircle className="animate-spin" /> {t("tools.remove-bg.client.running")}
             </>
           ) : (
-            "Remove background (1 credit)"
+            t("tools.remove-bg.client.button")
           )}
         </Button>
       </div>
@@ -89,23 +94,23 @@ export function RemoveBgClient() {
               <img
                 src={resultDataUrl}
                 alt="result"
-                className="max-h-64 w-1/2 rounded-lg border bg-[repeating-conic-gradient(#e5e7eb_0%_25%,white_0%_50%)] bg-[length:16px_16px] object-contain"
+                className="max-h-64 w-1/2 rounded-lg border bg-[repeating-conic-gradient(#3f3f46_0%_25%,#18181b_0%_50%)] bg-[length:16px_16px] object-contain"
               />
             </div>
             <div className="mt-4 flex items-center gap-2">
-              {result.mock && <Badge variant="warning">mock output</Badge>}
+              {result.mock && <Badge variant="warning">mock</Badge>}
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => downloadDataUrl(resultDataUrl, "no-background.png")}
               >
-                <Download className="size-4" /> Download PNG
+                <Download className="size-4" /> {t("tools.remove-bg.client.downloadPng")}
               </Button>
             </div>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Your transparent PNG will appear here
+            {t("tools.remove-bg.client.placeholder")}
           </p>
         )}
       </div>

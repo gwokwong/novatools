@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Copy, LoaderCircle, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { useI18n } from "@/lib/i18n/provider";
 import { apiPost, downloadText } from "@/lib/client-api";
 
 interface AtsResponse {
@@ -67,17 +68,16 @@ function renderMarkdown(md: string): string {
 }
 
 export function ResumeClient() {
+  const { t } = useI18n();
   const [resume, setResume] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [targetRole, setTargetRole] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<AtsResponse["result"] | null>(null);
 
-  const cost = useMemo(() => 10, []);
-
   async function run() {
     if (resume.length < 50 || jobDescription.length < 20) {
-      toast.error("Paste both your resume and the job description");
+      toast.error(t("tools.resume.client.pasteBoth"));
       return;
     }
     setBusy(true);
@@ -88,7 +88,9 @@ export function ResumeClient() {
         targetRole,
       });
       setResult(data.result);
-      toast.success(`Resume optimized — new ATS score: ${data.result.atsScore}/100`);
+      toast.success(
+        t("tools.resume.client.optimizedToast", { score: data.result.atsScore }),
+      );
     } catch {
       // handled
     } finally {
@@ -96,45 +98,47 @@ export function ResumeClient() {
     }
   }
 
+  const ns = "tools.resume.client";
+
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label>Target role (optional)</Label>
+        <Label>{t(`${ns}.targetRole`)}</Label>
         <Input
           value={targetRole}
           onChange={(e) => setTargetRole(e.target.value)}
-          placeholder="e.g. Senior Frontend Engineer"
+          placeholder={t(`${ns}.targetRolePh`)}
         />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <Label>Your resume (paste text) *</Label>
+          <Label>{t(`${ns}.resumeLabel`)}</Label>
           <Textarea
             value={resume}
             onChange={(e) => setResume(e.target.value)}
-            placeholder="Paste your full resume text…"
+            placeholder={t(`${ns}.resumePh`)}
             className="min-h-64"
           />
         </div>
         <div className="space-y-2">
-          <Label>Job description *</Label>
+          <Label>{t(`${ns}.jdLabel`)}</Label>
           <Textarea
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Paste the job posting you're applying to…"
+            placeholder={t(`${ns}.jdPh`)}
             className="min-h-64"
           />
         </div>
       </div>
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">Cost: {cost} credits per run</p>
+        <p className="text-sm text-muted-foreground">{t(`${ns}.costLine`)}</p>
         <Button onClick={run} disabled={busy}>
           {busy ? (
             <>
-              <LoaderCircle className="animate-spin" /> Optimizing…
+              <LoaderCircle className="animate-spin" /> {t(`${ns}.running`)}
             </>
           ) : (
-            "Optimize resume & score ATS (10 credits)"
+            t(`${ns}.button`)
           )}
         </Button>
       </div>
@@ -144,14 +148,14 @@ export function ResumeClient() {
           <div className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
             <div>
               <div className="mb-1 flex justify-between text-sm font-medium">
-                <span>ATS score (after optimization)</span>
+                <span>{t(`${ns}.atsScore`)}</span>
                 <span>{result.atsScore}/100</span>
               </div>
               <Progress value={result.atsScore} />
             </div>
             <div>
               <div className="mb-1 flex justify-between text-sm font-medium">
-                <span>Keyword match</span>
+                <span>{t(`${ns}.keywordMatch`)}</span>
                 <span>{result.keywordMatchScore}/100</span>
               </div>
               <Progress value={result.keywordMatchScore} />
@@ -160,7 +164,7 @@ export function ResumeClient() {
 
           {result.issues.length > 0 && (
             <div>
-              <p className="mb-2 font-semibold">Issues found & fixes</p>
+              <p className="mb-2 font-semibold">{t(`${ns}.issuesTitle`)}</p>
               <ul className="space-y-2">
                 {result.issues.map((iss, i) => (
                   <li key={i} className="rounded-lg border p-3 text-sm">
@@ -185,10 +189,7 @@ export function ResumeClient() {
 
           {result.missingKeywords.length > 0 && (
             <div>
-              <p className="mb-2 text-sm font-semibold">
-                Keywords in the JD you can&apos;t honestly add (consider addressing in
-                your cover letter):
-              </p>
+              <p className="mb-2 text-sm font-semibold">{t(`${ns}.missingTitle`)}</p>
               <div className="flex flex-wrap gap-1.5">
                 {result.missingKeywords.map((k) => (
                   <Badge key={k} variant="destructive">
@@ -201,17 +202,17 @@ export function ResumeClient() {
 
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="font-semibold">Optimized resume</p>
+              <p className="font-semibold">{t(`${ns}.optimizedTitle`)}</p>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
                     void navigator.clipboard.writeText(result.optimizedResume);
-                    toast.success("Markdown copied");
+                    toast.success(t(`${ns}.mdCopied`));
                   }}
                 >
-                  <Copy className="size-4" /> Copy markdown
+                  <Copy className="size-4" /> {t(`${ns}.copyMd`)}
                 </Button>
                 <Button
                   variant="outline"
@@ -220,10 +221,10 @@ export function ResumeClient() {
                     downloadText(result.optimizedResume, "optimized-resume.md", "text/markdown")
                   }
                 >
-                  Download .md
+                  {t("common.download")} .md
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => window.print()}>
-                  <Printer className="size-4" /> Print / Save PDF
+                  <Printer className="size-4" /> {t(`${ns}.printPdf`)}
                 </Button>
               </div>
             </div>
@@ -237,7 +238,7 @@ export function ResumeClient() {
 
           {result.changesSummary.length > 0 && (
             <div>
-              <p className="mb-2 font-semibold">What changed</p>
+              <p className="mb-2 font-semibold">{t(`${ns}.changesTitle`)}</p>
               <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                 {result.changesSummary.map((c, i) => (
                   <li key={i}>{c}</li>

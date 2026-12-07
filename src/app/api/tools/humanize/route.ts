@@ -5,8 +5,12 @@ import { getBalance, refundCredits, spendCredits } from "@/lib/credits";
 import { toolCost } from "@/lib/pricing";
 import { countWords } from "@/lib/utils";
 
+// Keep in sync with the prompt slice below — users are billed for the whole
+// input, so the model must actually rewrite all of it.
+const MAX_TEXT_CHARS = 60_000;
+
 const bodySchema = z.object({
-  text: z.string().min(1).max(200_000),
+  text: z.string().min(1).max(MAX_TEXT_CHARS),
   tone: z
     .enum(["neutral", "casual", "professional", "academic"])
     .optional()
@@ -41,7 +45,7 @@ Do not add commentary. Output ONLY the rewritten text.
 
 TEXT:
 """
-${text.slice(0, 80_000)}
+${text}
 """`;
 
       const rewritten = (

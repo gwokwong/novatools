@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth";
 import { getBalance, getLedger } from "@/lib/credits";
 import { CREDIT_PACKS } from "@/lib/pricing";
 import { isCreemConfigured } from "@/lib/creem";
+import { getLocale, translator } from "@/lib/i18n/server";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BuyCreditsButton } from "@/components/shared/buy-credits-button";
@@ -17,6 +18,9 @@ export default async function BillingPage() {
   const session = await getSession();
   if (!session) redirect("/login?next=/billing");
 
+  const locale = await getLocale();
+  const tr = translator(locale);
+
   const balance = getBalance(session.userId);
   const purchases = getLedger(session.userId, 50).filter(
     (e) => e.reason === "purchase" || e.reason === "revoke",
@@ -25,43 +29,43 @@ export default async function BillingPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="text-2xl font-bold">Billing</h1>
-      <p className="text-sm text-muted-foreground">
-        Credit packs are one-time purchases processed by Creem. Credits never expire.
-      </p>
+      <h1 className="text-2xl font-bold">{tr("billing.title")}</h1>
+      <p className="text-sm text-muted-foreground">{tr("billing.subtitle")}</p>
 
       {!configured && (
-        <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800">
-          Payments are not configured yet (missing Creem API keys). Set
-          <code className="mx-1 rounded bg-amber-100 px-1">CREEM_API_KEY</code>
-          and product IDs in your environment to enable checkout.
+        <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-600 dark:text-amber-400">
+          {tr("billing.notConfigured")}
         </div>
       )}
 
       <div className="mt-6 flex items-center gap-2 rounded-xl border px-4 py-3">
-        <Coins className="size-5 text-amber-500" />
+        <Coins className="size-5 text-amber-400" />
         <span className="text-xl font-bold">{balance.toLocaleString("en-US")}</span>
-        <span className="text-sm text-muted-foreground">credits available</span>
+        <span className="text-sm text-muted-foreground">
+          {tr("billing.creditsAvailable")}
+        </span>
       </div>
 
       <section className="mt-8">
-        <h2 className="mb-3 font-semibold">Buy credits</h2>
+        <h2 className="mb-3 font-semibold">{tr("dashboard.buyCredits")}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           {CREDIT_PACKS.map((pack) => (
             <Card key={pack.id}>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">{pack.name}</CardTitle>
+                <CardTitle className="text-base">
+                  {tr(`pricing.packs.${pack.id}.name`)}
+                </CardTitle>
                 <p className="text-2xl font-bold">
                   ${pack.priceUsd}
                   <span className="ml-1 text-sm font-normal text-muted-foreground">
-                    / {pack.credits.toLocaleString("en-US")} credits
+                    / {pack.credits.toLocaleString("en-US")} {tr("common.credits")}
                   </span>
                 </p>
               </CardHeader>
               <CardContent>
                 <BuyCreditsButton
                   packId={pack.id}
-                  label="Buy"
+                  label={tr("billing.buy")}
                   variant="outline"
                   className="w-full"
                 />
@@ -72,11 +76,13 @@ export default async function BillingPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="mb-3 font-semibold">Purchase history</h2>
+        <h2 className="mb-3 font-semibold">{tr("billing.history")}</h2>
         <Card>
           <CardContent className="p-0">
             {purchases.length === 0 ? (
-              <p className="p-6 text-sm text-muted-foreground">No purchases yet.</p>
+              <p className="p-6 text-sm text-muted-foreground">
+                {tr("billing.noPurchases")}
+              </p>
             ) : (
               <div className="divide-y">
                 {purchases.map((p) => (
@@ -84,16 +90,18 @@ export default async function BillingPage() {
                     <div>
                       <p className="font-medium">
                         {p.reason === "purchase"
-                          ? `${(p.meta as { packId?: string })?.packId ?? ""} pack`
-                          : "Purchase revoked (refunded)"}
+                          ? `${(p.meta as { packId?: string })?.packId ?? ""} ${tr("dashboard.packSuffix")}`
+                          : tr("dashboard.revokedLabel")}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(p.createdAt).toLocaleString("en-US")}
+                        {new Date(p.createdAt).toLocaleString(
+                          locale === "zh" ? "zh-CN" : "en-US",
+                        )}
                       </p>
                     </div>
                     <Badge variant={p.reason === "purchase" ? "success" : "destructive"}>
                       {p.delta > 0 ? "+" : ""}
-                      {p.delta} credits
+                      {p.delta} {tr("common.credits")}
                     </Badge>
                   </div>
                 ))}
@@ -104,9 +112,9 @@ export default async function BillingPage() {
       </section>
 
       <p className="mt-8 text-sm text-muted-foreground">
-        Questions about a charge? Email us from{" "}
+        {tr("billing.support")}{" "}
         <Link href="/privacy-policy" className="text-primary hover:underline">
-          the support address on our privacy page
+          {tr("billing.supportLink")}
         </Link>
         .
       </p>

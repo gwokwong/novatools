@@ -13,8 +13,10 @@ import {
   X,
 } from "lucide-react";
 import { site, tools } from "@/lib/site";
+import { useI18n } from "@/lib/i18n/provider";
 import { ToolIcon } from "./tool-icon";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageToggle } from "./language-toggle";
 
 interface SideNavProps {
   email: string | null;
@@ -76,22 +78,27 @@ function NavLink({
 export function SideNav({ email, credits }: SideNavProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const navItems = tools.map((t) => ({
-    href: t.href,
-    label: t.name.split(" ").slice(-2).join(" "),
-    icon: <ToolIcon name={t.icon} className="size-4" />,
-    active: pathname === t.href,
-  }));
-  if (email) {
-    navItems.unshift({
-      href: "/dashboard",
-      label: "Dashboard",
-      icon: <LayoutDashboard className="size-4" />,
-      active: pathname.startsWith("/dashboard"),
-    });
-  }
+  const navItems = [
+    ...(email
+      ? [
+          {
+            href: "/dashboard",
+            label: t("common.dashboard"),
+            icon: <LayoutDashboard className="size-4" />,
+            active: pathname.startsWith("/dashboard"),
+          },
+        ]
+      : []),
+    ...tools.map((tool) => ({
+      href: tool.href,
+      label: t(`tools.${tool.key}.nav`),
+      icon: <ToolIcon name={tool.icon} className="size-4" />,
+      active: pathname === tool.href,
+    })),
+  ];
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -119,7 +126,7 @@ export function SideNav({ email, credits }: SideNavProps) {
         {email ? (
           <Link
             href="/billing"
-            title={`${credits} credits — top up`}
+            title={t("shell.topUp", { credits: credits.toLocaleString("en-US") })}
             className="flex w-full flex-col items-center gap-0.5 rounded-xl py-2 text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
           >
             <Coins className="size-4 text-amber-400" />
@@ -130,13 +137,14 @@ export function SideNav({ email, credits }: SideNavProps) {
         ) : (
           <Link
             href="/login"
-            title="Log in"
+            title={t("shell.login")}
             className="flex w-full flex-col items-center gap-0.5 rounded-xl py-2 text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
           >
             <LogIn className="size-4" />
-            <span className="text-[10px] leading-none">Log in</span>
+            <span className="text-[10px] leading-none">{t("shell.login")}</span>
           </Link>
         )}
+        <LanguageToggle compact />
         <ThemeToggle />
       </div>
     </aside>
@@ -163,7 +171,7 @@ export function SideNav({ email, credits }: SideNavProps) {
         )}
         <ThemeToggle compact />
         <button
-          aria-label="Open menu"
+          aria-label={t("shell.openMenu")}
           onClick={() => setDrawerOpen(true)}
           className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent"
         >
@@ -188,7 +196,7 @@ export function SideNav({ email, credits }: SideNavProps) {
             {site.name}
           </span>
           <button
-            aria-label="Close menu"
+            aria-label={t("shell.closeMenu")}
             onClick={() => setDrawerOpen(false)}
             className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent"
           >
@@ -209,13 +217,13 @@ export function SideNav({ email, credits }: SideNavProps) {
                 className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-accent"
               >
                 <Coins className="size-4 text-amber-400" />
-                {credits.toLocaleString("en-US")} credits
+                {credits.toLocaleString("en-US")} {t("shell.creditsSuffix")}
               </Link>
               <button
                 onClick={logout}
                 className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-destructive hover:bg-accent"
               >
-                <LogOut className="size-4" /> Sign out
+                <LogOut className="size-4" /> {t("shell.logout")}
               </button>
             </div>
           ) : (
@@ -224,11 +232,12 @@ export function SideNav({ email, credits }: SideNavProps) {
               onClick={() => setDrawerOpen(false)}
               className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-accent"
             >
-              <LogIn className="size-4" /> Log in / Sign up
+              <LogIn className="size-4" /> {t("shell.loginSignup")}
             </Link>
           )}
-          <div className="mt-2 flex items-center gap-2 px-3 text-xs text-muted-foreground">
-            Theme <ThemeToggle compact />
+          <div className="mt-3 flex items-center justify-between px-3 text-xs text-muted-foreground">
+            <LanguageToggle />
+            <ThemeToggle compact />
           </div>
         </div>
       </div>

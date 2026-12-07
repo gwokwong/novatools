@@ -11,6 +11,30 @@ export function isImageAiConfigured(): boolean {
   return Boolean(process.env.REPLICATE_API_TOKEN);
 }
 
+export interface PreparedImage {
+  base64: string;
+  mimeType: "image/jpeg";
+}
+
+/**
+ * Downscale + re-encode an uploaded image so it is safe to send to AI
+ * providers (vision APIs and LoRA training both reject very large inputs).
+ * Longest edge is capped and output is always JPEG.
+ */
+export async function prepareImageForAi(
+  base64: string,
+  mimeType: string,
+  maxEdge = 1600,
+): Promise<PreparedImage> {
+  const input = Buffer.from(base64, "base64");
+  const buffer = await sharp(input)
+    .rotate() // respect EXIF orientation
+    .resize(maxEdge, maxEdge, { fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 85 })
+    .toBuffer();
+  return { base64: buffer.toString("base64"), mimeType: "image/jpeg" };
+}
+
 const REPLICATE_API = "https://api.replicate.com/v1";
 
 interface ReplicatePrediction {

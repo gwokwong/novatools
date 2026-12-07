@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ChevronRight, Coins } from "lucide-react";
+import { useI18n } from "@/lib/i18n/provider";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
@@ -10,7 +13,8 @@ export interface FaqItem {
 
 /**
  * Shared layout for tool pages: breadcrumb, title + cost badge, the tool UI,
- * then SEO sections (how it works, FAQ with JSON-LD).
+ * then SEO sections (how it works, FAQ with JSON-LD). Content is passed in
+ * already-localized by the page (server) so this stays presentational.
  */
 export function ToolPageShell({
   toolName,
@@ -29,6 +33,7 @@ export function ToolPageShell({
   howItWorks: string[];
   faqs: FaqItem[];
 }) {
+  const { t } = useI18n();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -47,7 +52,7 @@ export function ToolPageShell({
       />
       <nav className="mb-4 flex items-center gap-1 text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
-          Home
+          {t("common.home")}
         </Link>
         <ChevronRight className="size-3.5" />
         <Link href={toolHref} className="text-foreground">
@@ -68,7 +73,7 @@ export function ToolPageShell({
       <Card className="mt-8 p-6 shadow-xl shadow-black/20">{children}</Card>
 
       <section className="mt-14">
-        <h2 className="text-xl font-bold">How it works</h2>
+        <h2 className="text-xl font-bold">{t("toolPage.howTitle")}</h2>
         <ol className="mt-4 space-y-3">
           {howItWorks.map((step, i) => (
             <li key={i} className="flex gap-3 text-sm text-muted-foreground">
@@ -82,7 +87,7 @@ export function ToolPageShell({
       </section>
 
       <section className="mt-12">
-        <h2 className="text-xl font-bold">Frequently asked questions</h2>
+        <h2 className="text-xl font-bold">{t("toolPage.faqTitle")}</h2>
         <div className="mt-4 space-y-4">
           {faqs.map((f) => (
             <div key={f.q} className="rounded-lg border p-4">
@@ -95,3 +100,4 @@ export function ToolPageShell({
     </div>
   );
 }
+

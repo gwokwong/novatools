@@ -1,6 +1,22 @@
 "use client";
 
 import { toast } from "sonner";
+import { LOCALE_COOKIE, translate } from "./i18n/config";
+import { dictEn } from "./i18n/en";
+import { dictZh } from "./i18n/zh";
+
+/** Locale from cookie (client-side), falling back to en. */
+function clientLocale(): "en" | "zh" {
+  if (typeof document === "undefined") return "en";
+  const match = document.cookie.match(new RegExp(`${LOCALE_COOKIE}=(en|zh)`));
+  return match?.[1] === "zh" ? "zh" : "en";
+}
+
+/** Translator for non-component modules (toasts in API helpers). */
+function ct(path: string, vars?: Record<string, string | number>): string {
+  const dict = clientLocale() === "zh" ? dictZh : dictEn;
+  return translate(dict as Record<string, unknown>, path, vars);
+}
 
 export class ClientApiError extends Error {
   constructor(
@@ -42,15 +58,15 @@ export async function apiPost<T>(
     const code = data?.code;
     const message = data?.error ?? `Request failed (${res.status})`;
     if (code === "INSUFFICIENT_CREDITS") {
-      toast.error("Not enough credits", {
-        description: `${message} — top up on the pricing page.`,
+      toast.error(ct("toasts.notEnoughCredits"), {
+        description: ct("toasts.notEnoughCreditsDesc", { message }),
         action: {
-          label: "Buy credits",
+          label: ct("toasts.buyCreditsAction"),
           onClick: () => (window.location.href = "/pricing"),
         },
       });
     } else if (res.status === 401) {
-      toast.error("Please log in first");
+      toast.error(ct("toasts.pleaseLogIn"));
       window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
     } else {
       toast.error(message);

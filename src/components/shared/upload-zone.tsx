@@ -3,7 +3,14 @@
 import { useCallback, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
+
+/** English fallbacks used only when a caller does not pass localized text. */
+const FALLBACK = {
+  label: "Click or drag images here",
+  hint: "PNG, JPG or WebP",
+};
 
 export interface UploadedImage {
   file: File;
@@ -26,8 +33,8 @@ export function UploadZone({
   maxFileSizeMb = 10,
   onFiles,
   className,
-  label = "Click or drag images here",
-  hint = "PNG, JPG or WebP",
+  label = FALLBACK.label,
+  hint = FALLBACK.hint,
 }: {
   multiple?: boolean;
   maxFiles?: number;
@@ -38,6 +45,7 @@ export function UploadZone({
   hint?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const { t } = useI18n();
   const [dragOver, setDragOver] = useState(false);
   const [items, setItems] = useState<UploadedImage[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -47,17 +55,17 @@ export function UploadZone({
       setError(null);
       const files = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
       if (files.length === 0) {
-        setError("Please select image files");
+        setError(t("upload.selectImages"));
         return;
       }
       const limit = multiple ? maxFiles : 1;
       const selected = files.slice(0, limit);
       if (files.length > limit) {
-        setError(`Only the first ${limit} image(s) were used`);
+        setError(t("upload.onlyFirst", { limit }));
       }
       const oversized = selected.find((f) => f.size > maxFileSizeMb * 1024 * 1024);
       if (oversized) {
-        setError(`"${oversized.name}" exceeds ${maxFileSizeMb} MB`);
+        setError(t("upload.tooLarge", { name: oversized.name, mb: maxFileSizeMb }));
         return;
       }
       const uploaded: UploadedImage[] = [];
@@ -113,7 +121,7 @@ export function UploadZone({
         <div className="mt-3">
           <div className="mb-1 flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
-              {items.length} file{items.length > 1 ? "s" : ""} selected
+              {t("upload.filesSelected", { count: items.length })}
             </p>
             <Button
               variant="ghost"

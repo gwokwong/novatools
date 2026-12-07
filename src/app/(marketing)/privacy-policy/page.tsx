@@ -1,29 +1,45 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { getLocale, translator } from "@/lib/i18n/server";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: `How ${site.name} collects, uses and protects your data.`,
-  alternates: { canonical: "/privacy-policy" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const tr = translator(locale);
+  return { title: tr("legal.privacyTitle") };
+}
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const locale = await getLocale();
+  const tr = translator(locale);
+  const date = new Date().toLocaleDateString(
+    locale === "zh" ? "zh-CN" : "en-US",
+    { year: "numeric", month: "long", day: "numeric" },
+  );
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="text-3xl font-bold">Privacy Policy</h1>
+      <h1 className="text-3xl font-bold">{tr("legal.privacyTitle")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Last updated: {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+        {tr("legal.lastUpdated", { date })}
       </p>
       <div className="mt-8 space-y-6 text-sm leading-relaxed [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-semibold [&_p]:text-muted-foreground [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ul]:text-muted-foreground">
         <p>
-          This is a template policy. Replace bracketed placeholders and have counsel
-          review before relying on it. You can generate a policy tailored to your own
-          business with our{" "}
-          <a href="/privacy-policy-generator" className="text-primary hover:underline">
-            Privacy Policy Generator
-          </a>
+          {tr("legal.templateNote")}{" "}
+          <Link href="/privacy-policy-generator" className="text-primary hover:underline">
+            {tr("legal.generatorLink")}
+          </Link>
           .
         </p>
+        {locale === "zh" && (
+          <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-amber-600 dark:text-amber-400">
+            以下模板正文为英文。正式使用前请替换占位符并译为你的业务语言，或直接使用
+            <Link href="/privacy-policy-generator" className="mx-1 text-primary hover:underline">
+              政策生成器
+            </Link>
+            生成中文版本。
+          </p>
+        )}
         <h2>1. Who we are</h2>
         <p>
           {site.name} (&quot;we&quot;, &quot;us&quot;) operates {site.url}. For privacy

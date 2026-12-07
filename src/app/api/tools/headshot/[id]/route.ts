@@ -100,18 +100,47 @@ export async function GET(
       return { job: serializeJob(job) };
     }
 
-    // 2. Generate up to IMAGES_PER_POLL images per poll
+    // 2. Generate up to IMAGES_PER_POLL images per poll.
+    // Atomically claim the next N slots first so concurrent polls (multiple
+    // tabs) never generate the same image twice.
     if (job.status === "generating") {
       const files: string[] = JSON.parse(job.resultFiles ?? "[]") as string[];
       const target = params.total;
-      let generated = params.generated;
 
+      const claim = db.transaction((tx) => {
+        const current = tx
+          .select()
+          .from(generationJobs)
+          .where(eq(generationJobs.id, job.id))
+          .get();
+        if (!current || current.status !== "generating") return null;
+        const currentParams = JSON.parse(current.params ?? "{}") as JobParams;
+        if (currentParams.generated !== params.generated) return null; // advanced elsewhere
+        const upTo = Math.min(currentParams.generated + IMAGES_PER_POLL, target);
+        const nextParams = { ...currentParams, generated: upTo };
+        tx.update(generationJobs)
+          .set({
+            params: JSON.stringify(nextParams),
+            updatedAt: new Date().toISOString(),
+          })
+          .where(eq(generationJobs.id, job.id))
+          .run();
+        return { from: currentParams.generated, to: upTo };
+      });
+
+      if (!claim || claim.from >= claim.to) {
+        // Another poll owns the current slots — just report state.
+        const fresh = db
+          .select()
+          .from(generationJobs)
+          .where(eq(generationJobs.id, job.id))
+          .get();
+        return { job: serializeJob(fresh ?? job) };
+      }
+
+      let generated = claim.from;
       try {
-        for (
-          let i = 0;
-          i < IMAGES_PER_POLL && generated < target;
-          i++, generated++
-        ) {
+        for (; generated < claim.to; generated++) {
           const variation = VARIATIONS[generated % VARIATIONS.length];
           const buffer = await generateHeadshot(
             job.providerJobId,

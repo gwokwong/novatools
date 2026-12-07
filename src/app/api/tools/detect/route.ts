@@ -4,8 +4,12 @@ import { handleApi, requireSession } from "@/lib/api";
 import { getBalance, refundCredits, spendCredits } from "@/lib/credits";
 import { toolCost } from "@/lib/pricing";
 
+// Keep in sync with the prompt slice below — users are billed for the whole
+// input, so the model must actually read all of it.
+const MAX_TEXT_CHARS = 60_000;
+
 const bodySchema = z.object({
-  text: z.string().min(1).max(200_000),
+  text: z.string().min(1).max(MAX_TEXT_CHARS),
 });
 
 export interface DetectSentence {
@@ -39,7 +43,7 @@ low burstiness, absence of personal voice, over-polished structure.
 
 TEXT:
 """
-${text.slice(0, 60_000)}
+${text}
 """
 
 Respond with JSON only:

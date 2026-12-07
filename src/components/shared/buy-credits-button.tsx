@@ -5,6 +5,7 @@ import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/provider";
 
 /** Buy a credit pack: creates a Creem checkout and redirects to it. */
 export function BuyCreditsButton({
@@ -19,6 +20,7 @@ export function BuyCreditsButton({
   className?: string;
 }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
 
   async function buy() {
@@ -35,12 +37,12 @@ export function BuyCreditsButton({
           router.push(`/login?next=/pricing`);
           return;
         }
-        toast.error(data?.error ?? "Could not start checkout");
+        toast.error(data?.error ?? t("toasts.checkoutFailed"));
         return;
       }
       window.location.href = data.checkoutUrl;
     } catch {
-      toast.error("Network error, please retry");
+      toast.error(t("toasts.networkError"));
     } finally {
       setBusy(false);
     }

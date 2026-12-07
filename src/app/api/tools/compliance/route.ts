@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { z } from "zod";
 import { visionComplete, parseJsonResponse } from "@/lib/ai/text";
-import { removeBackground } from "@/lib/ai/image";
+import { prepareImageForAi, removeBackground } from "@/lib/ai/image";
 import { handleApi, requireSession } from "@/lib/api";
 import { getBalance, refundCredits, spendCredits } from "@/lib/credits";
 import { getMarketplace } from "@/lib/marketplace";
@@ -38,7 +38,9 @@ export async function POST(req: Request) {
     });
 
     try {
-      const dataUrl = `data:${body.mimeType};base64,${body.imageBase64}`;
+      // Cap the payload sent to the vision API (large uploads would fail).
+      const prepared = await prepareImageForAi(body.imageBase64, body.mimeType);
+      const dataUrl = `data:${prepared.mimeType};base64,${prepared.base64}`;
       const prompt = `You are an e-commerce product image compliance auditor for ${spec.name}.
 Check the attached product image against each rule below, using the actual image content.
 

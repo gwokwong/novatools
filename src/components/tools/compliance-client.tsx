@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { UploadZone, type UploadedImage } from "@/components/shared/upload-zone";
+import { useI18n } from "@/lib/i18n/provider";
 import {
   apiPost,
   dataUrlToBase64,
@@ -38,6 +39,7 @@ interface ComplianceResult {
 }
 
 export function ComplianceClient() {
+  const { t } = useI18n();
   const [image, setImage] = useState<UploadedImage | null>(null);
   const [marketplace, setMarketplace] = useState("amazon");
   const [analysis, setAnalysis] = useState<ComplianceResult | null>(null);
@@ -81,7 +83,7 @@ export function ComplianceClient() {
         marketplace,
       }, "PUT");
       setFixedDataUrl(await fetchAsDataUrl(data.imageUrl));
-      toast.success("Image fixed to marketplace spec (1 credit)");
+      toast.success(t("tools.compliance.client.fixedToast"));
     } catch {
       // handled
     } finally {
@@ -96,11 +98,14 @@ export function ComplianceClient() {
         ? "warning"
         : "destructive";
 
+  const c = t; // shorthand for the nested namespace
+  const ns = "tools.compliance.client";
+
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <Label>Marketplace</Label>
+          <Label>{c(`${ns}.marketplace`)}</Label>
           <Select value={marketplace} onValueChange={setMarketplace}>
             <SelectTrigger>
               <SelectValue />
@@ -118,17 +123,17 @@ export function ComplianceClient() {
 
       <UploadZone
         onFiles={handleFiles}
-        label="Upload your product photo"
-        hint="The main listing image, PNG/JPG/WebP"
+        label={c(`${ns}.uploadLabel`)}
+        hint={c(`${ns}.uploadHint`)}
       />
 
       <Button onClick={analyze} disabled={!image || analyzing} className="w-full">
         {analyzing ? (
           <>
-            <LoaderCircle className="animate-spin" /> Auditing image…
+            <LoaderCircle className="animate-spin" /> {c(`${ns}.checking`)}
           </>
         ) : (
-          "Check compliance (1 credit)"
+          c(`${ns}.check`)
         )}
       </Button>
 
@@ -137,7 +142,7 @@ export function ComplianceClient() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-5 text-primary" />
-              <span className="font-semibold">Compliance score</span>
+              <span className="font-semibold">{c(`${ns}.score`)}</span>
               <Badge variant={verdictColor}>{analysis.verdict}</Badge>
             </div>
             <span className="text-2xl font-bold">{analysis.score}/100</span>
@@ -172,12 +177,12 @@ export function ComplianceClient() {
           <Button variant="outline" className="w-full" onClick={fix} disabled={fixing}>
             {fixing ? (
               <>
-                <LoaderCircle className="animate-spin" /> Fixing image…
+                <LoaderCircle className="animate-spin" /> {c(`${ns}.fixing`)}
               </>
             ) : (
               <>
-                <Wand2 className="size-4" /> Auto-fix: cut out + white background +{" "}
-                {marketplace} sizing (1 credit)
+                <Wand2 className="size-4" />{" "}
+                {c(`${ns}.autoFix`, { marketplace })}
               </>
             )}
           </Button>
@@ -197,7 +202,8 @@ export function ComplianceClient() {
             size="sm"
             onClick={() => downloadDataUrl(fixedDataUrl, `${marketplace}-ready.jpg`)}
           >
-            <Download className="size-4" /> Download {marketplace}-ready image
+            <Download className="size-4" />{" "}
+            {c(`${ns}.downloadFixed`, { marketplace })}
           </Button>
         </div>
       )}
