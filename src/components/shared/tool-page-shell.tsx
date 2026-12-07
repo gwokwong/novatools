@@ -40,7 +40,7 @@ export function ToolPageShell({
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -56,14 +56,16 @@ export function ToolPageShell({
       </nav>
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold tracking-tight">{toolName}</h1>
-        <Badge variant="secondary" className="gap-1">
-          <Coins className="size-3 text-amber-500" /> {costLabel}
+        <h1 className="text-3xl font-bold tracking-tight">
+          <span className="text-gradient">{toolName}</span>
+        </h1>
+        <Badge variant="secondary" className="gap-1 border border-amber-500/30 bg-amber-500/10 text-amber-500">
+          <Coins className="size-3 text-amber-400" /> {costLabel}
         </Badge>
       </div>
       <p className="mt-3 max-w-2xl text-muted-foreground">{intro}</p>
 
-      <Card className="mt-8 p-6">{children}</Card>
+      <Card className="mt-8 p-6 shadow-xl shadow-black/20">{children}</Card>
 
       <section className="mt-14">
         <h2 className="text-xl font-bold">How it works</h2>

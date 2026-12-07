@@ -28,7 +28,31 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Dark is the default theme (ref: ai.xiaowenan.com); opt back to light via `.light`. */
 :root {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #0c0c0f;
+  --card-foreground: #fafafa;
+  --popover: #131316;
+  --popover-foreground: #fafafa;
+  --primary: #6366f1;
+  --primary-foreground: #fafafa;
+  --secondary: #1c1c21;
+  --secondary-foreground: #fafafa;
+  --muted: #1c1c21;
+  --muted-foreground: #a1a1aa;
+  --accent: #1e1b4b;
+  --accent-foreground: #e0e7ff;
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+  --border: #232328;
+  --input: #232328;
+  --ring: #6366f1;
+  --radius: 0.5rem;
+}
+
+.light {
   --background: #ffffff;
   --foreground: #0a0a0a;
   --card: #ffffff;
@@ -48,29 +72,6 @@
   --border: #e4e4e7;
   --input: #e4e4e7;
   --ring: #4f46e5;
-  --radius: 0.5rem;
-}
-
-.dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #0c0c0f;
-  --card-foreground: #fafafa;
-  --popover: #0c0c0f;
-  --popover-foreground: #fafafa;
-  --primary: #6366f1;
-  --primary-foreground: #fafafa;
-  --secondary: #27272a;
-  --secondary-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --accent: #1e1b4b;
-  --accent-foreground: #e0e7ff;
-  --destructive: #ef4444;
-  --destructive-foreground: #fafafa;
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #6366f1;
 }
 
 @layer base {
@@ -79,5 +80,31 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  /* Hero backdrop: layered fluid-art gradients (ref: xiaowenan hero) */
+  .bg-hero-art {
+    background:
+      radial-gradient(60% 55% at 15% 20%, rgba(99, 102, 241, 0.35) 0%, transparent 60%),
+      radial-gradient(50% 45% at 85% 15%, rgba(236, 72, 153, 0.28) 0%, transparent 60%),
+      radial-gradient(55% 60% at 80% 80%, rgba(34, 211, 238, 0.25) 0%, transparent 60%),
+      radial-gradient(45% 40% at 30% 85%, rgba(245, 158, 11, 0.22) 0%, transparent 60%),
+      conic-gradient(from 210deg at 55% 45%, #09090b 0deg, #17123a 90deg, #2a1240 160deg, #09090b 260deg, #0d1b2e 320deg, #09090b 360deg);
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, #a5b4fc 0%, #f0abfc 45%, #67e8f9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* soft glow blob used behind cards/sections */
+  .glow-blob {
+    filter: blur(90px);
+    opacity: 0.5;
+    pointer-events: none;
   }
 }

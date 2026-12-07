@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Coins } from "lucide-react";
+import { ArrowUpRight, Coins } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { getBalance, getLedger, getUsageByTool } from "@/lib/credits";
 import { tools } from "@/lib/site";
+import { TOOL_COSTS } from "@/lib/pricing";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ToolCard } from "@/components/shared/tool-card";
+import { ToolIcon } from "@/components/shared/tool-icon";
+import { TOOL_GRADIENTS } from "@/components/shared/tool-showcase-cards";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -38,8 +41,8 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted-foreground">{session.email}</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-xl border px-4 py-2">
-            <Coins className="size-5 text-amber-500" />
+          <div className="relative flex items-center gap-2 overflow-hidden rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-500/15 to-fuchsia-500/10 px-4 py-2">
+            <Coins className="size-5 text-amber-400" />
             <span className="text-xl font-bold">{balance.toLocaleString("en-US")}</span>
             <span className="text-sm text-muted-foreground">credits</span>
           </div>
@@ -110,9 +113,33 @@ export default async function DashboardPage() {
 
       <section className="mt-10">
         <h2 className="mb-3 font-semibold">Jump back in</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {tools.slice(0, 4).map((tool) => (
-            <ToolCard key={tool.key} tool={tool} />
+            <Link
+              key={tool.key}
+              href={tool.href}
+              className="group relative overflow-hidden rounded-2xl p-4 transition-transform hover:-translate-y-0.5"
+            >
+              <div
+                className={cn(
+                  "absolute inset-0 bg-gradient-to-br opacity-85",
+                  TOOL_GRADIENTS[tool.key],
+                )}
+                aria-hidden
+              />
+              <div className="relative flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <ToolIcon name={tool.icon} className="size-6 text-white drop-shadow" />
+                  <div>
+                    <p className="text-sm font-semibold text-white drop-shadow">{tool.name}</p>
+                    <p className="text-xs text-white/80">
+                      {TOOL_COSTS[tool.key]} credit{TOOL_COSTS[tool.key] > 1 ? "s" : ""}
+                    </p>
+                  </div>
+                </div>
+                <ArrowUpRight className="size-4 text-white/80" />
+              </div>
+            </Link>
           ))}
         </div>
       </section>

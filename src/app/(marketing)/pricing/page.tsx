@@ -33,42 +33,52 @@ export default function PricingPage() {
         {CREDIT_PACKS.map((pack) => (
           <Card
             key={pack.id}
-            className={pack.featured ? "border-primary shadow-lg relative" : "relative"}
+            className={
+              pack.featured
+                ? "relative border-transparent bg-gradient-to-b from-indigo-500/40 via-fuchsia-500/20 to-transparent p-[1.5px] shadow-xl shadow-fuchsia-500/10"
+                : "relative"
+            }
           >
-            {pack.featured && (
-              <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">
-                Most popular
-              </Badge>
-            )}
-            <CardHeader>
-              <CardTitle>{pack.name}</CardTitle>
-              <CardDescription>
-                <span className="text-3xl font-bold text-foreground">
-                  ${pack.priceUsd}
-                </span>
-                <span className="ml-2 text-sm">
-                  {pack.credits.toLocaleString("en-US")} credits
-                </span>
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ul className="space-y-2 text-sm">
-                {pack.perks.map((perk) => (
-                  <li key={perk} className="flex items-center gap-2">
-                    <Check className="size-4 text-emerald-500" /> {perk}
-                  </li>
-                ))}
-              </ul>
-              <p className="text-xs text-muted-foreground">
-                ≈ ${((pack.priceUsd / pack.credits) * 100).toFixed(1)} per 100 credits
-              </p>
-              <BuyCreditsButton
-                packId={pack.id}
-                label={`Buy ${pack.name}`}
-                variant={pack.featured ? "default" : "outline"}
-                className="w-full"
-              />
-            </CardContent>
+            <div
+              className={
+                pack.featured ? "rounded-[calc(0.75rem)] bg-card" : "contents"
+              }
+            >
+              {pack.featured && (
+                <Badge className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white">
+                  Most popular
+                </Badge>
+              )}
+              <CardHeader>
+                <CardTitle>{pack.name}</CardTitle>
+                <CardDescription>
+                  <span className="text-3xl font-bold text-foreground">
+                    ${pack.priceUsd}
+                  </span>
+                  <span className="ml-2 text-sm">
+                    {pack.credits.toLocaleString("en-US")} credits
+                  </span>
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <ul className="space-y-2 text-sm">
+                  {pack.perks.map((perk) => (
+                    <li key={perk} className="flex items-center gap-2">
+                      <Check className="size-4 text-emerald-500" /> {perk}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-muted-foreground">
+                  ≈ ${((pack.priceUsd / pack.credits) * 100).toFixed(1)} per 100 credits
+                </p>
+                <BuyCreditsButton
+                  packId={pack.id}
+                  label={`Buy ${pack.name}`}
+                  variant={pack.featured ? "default" : "outline"}
+                  className="w-full"
+                />
+              </CardContent>
+            </div>
           </Card>
         ))}
       </div>

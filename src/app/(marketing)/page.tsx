@@ -1,80 +1,62 @@
-import Link from "next/link";
-import { ArrowRight, Coins, ShieldCheck, Zap } from "lucide-react";
-import { site, tools } from "@/lib/site";
+import { Coins, MousePointerClick, RefreshCcw, Wallet } from "lucide-react";
 import { SIGNUP_BONUS_CREDITS } from "@/lib/pricing";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ToolCard } from "@/components/shared/tool-card";
+import { Hero } from "@/components/shared/hero";
+import { ToolShowcaseCards } from "@/components/shared/tool-showcase-cards";
+import { ExamplesMasonry } from "@/components/shared/examples-masonry";
+
+const STEPS = [
+  {
+    icon: Wallet,
+    title: "Grab free credits",
+    text: `Create an account and get ${SIGNUP_BONUS_CREDITS} credits — enough to try every tool.`,
+  },
+  {
+    icon: MousePointerClick,
+    title: "Use any tool",
+    text: "Each tool shows its credit cost up front. Failed runs are refunded automatically.",
+  },
+  {
+    icon: RefreshCcw,
+    title: "Top up when you need",
+    text: "Credit packs from $5.9, never expire. Checkout by Creem — taxes handled, worldwide.",
+  },
+];
 
 export default function HomePage() {
   return (
-    <div className="mx-auto max-w-6xl px-4">
-      {/* Hero */}
-      <section className="py-20 text-center">
-        <Badge variant="secondary" className="mb-4">
-          <Zap className="mr-1 size-3" /> {SIGNUP_BONUS_CREDITS} free credits on signup
-        </Badge>
-        <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
-          One AI toolbox for{" "}
-          <span className="text-primary">sellers, marketers & job seekers</span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
-          {site.description}
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button size="lg" asChild>
-            <Link href="/signup">
-              Start free <ArrowRight className="size-4" />
-            </Link>
-          </Button>
-          <Button size="lg" variant="outline" asChild>
-            <Link href="/pricing">
-              <Coins className="size-4" /> See credit packs
-            </Link>
-          </Button>
-        </div>
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-          <ShieldCheck className="size-4" /> Pay-as-you-go credits. No subscription.
-          Cancel never.
-        </p>
-      </section>
+    <>
+      <Hero />
+      <ToolShowcaseCards />
+      <ExamplesMasonry />
 
-      {/* Tools grid */}
-      <section className="pb-20">
-        <h2 className="mb-8 text-center text-2xl font-bold">All tools</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {tools.map((tool) => (
-            <ToolCard key={tool.key} tool={tool} />
-          ))}
+      <section className="mx-auto max-w-6xl px-4 pb-24">
+        <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-card p-8 sm:p-10">
+          <div
+            className="glow-blob absolute -right-20 -top-20 size-64 rounded-full bg-indigo-500/50"
+            aria-hidden
+          />
+          <div className="relative grid gap-8 md:grid-cols-3">
+            {STEPS.map((step, i) => (
+              <div key={step.title} className="flex gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/25 to-fuchsia-500/25 text-primary">
+                  <step.icon className="size-5" />
+                </span>
+                <div>
+                  <p className="font-semibold">
+                    <span className="mr-1.5 text-muted-foreground">{i + 1}.</span>
+                    {step.title}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">{step.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="relative mt-8 flex items-center gap-2 text-sm text-muted-foreground">
+            <Coins className="size-4 text-amber-400" />
+            Pay-as-you-go. No subscription. Credits never expire.
+          </p>
         </div>
       </section>
-
-      {/* How credits work */}
-      <section className="pb-24">
-        <div className="grid gap-6 rounded-2xl border bg-card p-8 md:grid-cols-3">
-          <div>
-            <p className="font-semibold">1. Grab free credits</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Create an account and get {SIGNUP_BONUS_CREDITS} credits — enough to try
-              every tool.
-            </p>
-          </div>
-          <div>
-            <p className="font-semibold">2. Use any tool</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Each tool shows its credit cost up front. Failed runs are refunded
-              automatically.
-            </p>
-          </div>
-          <div>
-            <p className="font-semibold">3. Top up when you need</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Buy credit packs from $5.9. Credits never expire. Checkout by Creem
-              (tax included, worldwide).
-            </p>
-          </div>
-        </div>
-      </section>
-    </div>
+    </>
   );
 }
