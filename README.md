@@ -328,3 +328,6 @@ AI 检测与 ATS 分数是估算，生成的隐私政策和服务条款是待审
 | [业务流程检查](docs/flow-review.zh-CN.md) | 功能流程、上线缺项和验收范围 |
 | [界面截图索引](docs/screenshots/README.md) | 桌面 / 移动页面截图与采集说明 |
 | [English technical README](README.en.md) | 原有英文运行、配置和测试说明 |
+
+
+商业部署 / 源码定制 / 私有化交付，请联系：QQ / 微信同号 467643531
