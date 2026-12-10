@@ -1,30 +1,31 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shared/localized-link";
 import { redirect } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { getBalance } from "@/lib/credits";
-import { getPack } from "@/lib/pricing";
+import { getCreditAccount } from "@/lib/credits";
 import { getLocale, translator } from "@/lib/i18n/server";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CreditPoller } from "@/components/shared/credit-poller";
 
-export const metadata: Metadata = { title: "Payment received" };
+export const metadata: Metadata = { title: "Payment confirmation" };
 export const dynamic = "force-dynamic";
 
 export default async function BillingSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ pack?: string; checkout_id?: string }>;
+  searchParams: Promise<{ checkout_id?: string }>;
 }) {
   const session = await getSession();
   if (!session) redirect("/login?next=/billing");
   const locale = await getLocale();
   const tr = translator(locale);
-  const { pack: packId } = await searchParams;
-  const pack = packId ? getPack(packId) : undefined;
-  const balance = getBalance(session.userId);
+  const { checkout_id: checkoutId } = await searchParams;
+  const { balance, ledger } = await getCreditAccount();
+  const purchase = checkoutId
+    ? ledger.find((entry) => entry.reason === "purchase" && entry.meta?.checkoutId === checkoutId)
+    : undefined;
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
@@ -35,19 +36,12 @@ export default async function BillingSuccessPage({
           <CardDescription>{tr("billing.paidSubtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {pack ? (
-            <CreditPoller
-              initialBalance={balance}
-              expectedCredits={pack.credits}
-            />
-          ) : (
-            <>
-              <p className="text-3xl font-bold">{balance.toLocaleString("en-US")}</p>
-              <p className="text-sm text-muted-foreground">
-                {tr("billing.creditsAvailable")}
-              </p>
-            </>
-          )}
+          <CreditPoller
+            key={checkoutId ?? "unverified"}
+            initialBalance={balance}
+            initialCredits={purchase?.delta ?? 0}
+            checkoutId={checkoutId}
+          />
           <div className="flex justify-center gap-2">
             <Button asChild>
               <Link href="/dashboard">{tr("billing.goDashboard")}</Link>

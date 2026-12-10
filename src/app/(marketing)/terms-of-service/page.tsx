@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
+import Link from "@/components/shared/localized-link";
 import { getLocale, translator } from "@/lib/i18n/server";
-import { site } from "@/lib/site";
+import { legalUpdatedDate, site } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const tr = translator(locale);
-  return { title: tr("legal.termsTitle") };
+  return pageMetadata("/terms-of-service", locale, tr("legal.termsTitle"), tr("legal.termsTitle") + " — " + site.name);
 }
 
 export default async function TermsPage() {
   const locale = await getLocale();
   const tr = translator(locale);
-  const date = new Date().toLocaleDateString(
-    locale === "zh" ? "zh-CN" : "en-US",
-    { year: "numeric", month: "long", day: "numeric" },
-  );
+  const date = legalUpdatedDate(locale);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
@@ -31,15 +29,29 @@ export default async function TermsPage() {
           </Link>
           .
         </p>
-        {locale === "zh" && (
-          <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-amber-600 dark:text-amber-400">
-            以下模板正文为英文。正式使用前请替换占位符并译为你的业务语言，或使用
-            <Link href="/privacy-policy-generator" className="mx-1 text-primary hover:underline">
-              政策生成器
-            </Link>
-            生成中文版本。
-          </p>
-        )}
+        {locale === "zh" ? (
+          <>
+            <h2>1. 条款接受</h2>
+            <p>使用 {site.name} 即表示同意这些条款。不同意时，请勿使用本服务。</p>
+            <h2>2. 服务内容</h2>
+            <p>{site.name} 提供图片处理、文字分析与生成、文档起草等 AI 工具，通过预付积分计费。</p>
+            <h2>3. 积分与支付</h2>
+            <p>积分为预付、不可转让且不过期，工具技术性失败会自动退款。支付由 Creem 处理，适用税费和最终金额在结账时显示。除法律要求或工具实质性故障外，已购买积分通常不予退款。</p>
+            <h2>4. 可接受的使用方式</h2>
+            <p>不得上传无权使用的内容；不得利用输出误导他人，包括把 AI 检测估算当作证明；不得滥用、过载或逆向分析本服务。</p>
+            <h2>5. AI 输出</h2>
+            <p>AI 结果可能包含错误。检测分数是概率估算，法律文档为草稿，图片结果须由你在使用前审阅。</p>
+            <h2>6. 责任限制</h2>
+            <p>服务按现状提供，不作保证。在法律允许的最大范围内，我们的责任限于索赔前 12 个月你向我们支付的金额。</p>
+            <h2>7. 终止</h2>
+            <p>违反条款的账号可能被暂停。你可以随时停止使用；账号存在期间，剩余积分仍可使用。</p>
+            <h2>8. 适用法律</h2>
+            <p>[填写实际适用的州 / 国家或地区]</p>
+            <h2>9. 联系方式</h2>
+            <p>{site.supportEmail}</p>
+          </>
+        ) : (
+          <>
         <h2>1. Acceptance</h2>
         <p>
           By using {site.name} you agree to these terms. If you don&apos;t agree, don&apos;t
@@ -53,8 +65,8 @@ export default async function TermsPage() {
         <h2>3. Credits &amp; payments</h2>
         <p>
           Credits are prepaid, non-transferable, and never expire. Tool failures are
-          refunded automatically. Payments are processed by Creem; prices include
-          applicable taxes where collected. Purchased credits are generally
+          refunded automatically. Payments are processed by Creem; applicable taxes
+          and the final total are displayed at checkout. Purchased credits are generally
           non-refundable except where required by law or where a tool materially fails.
         </p>
         <h2>4. Acceptable use</h2>
@@ -84,6 +96,8 @@ export default async function TermsPage() {
         <p>[YOUR STATE / COUNTRY]</p>
         <h2>9. Contact</h2>
         <p>{site.supportEmail}</p>
+          </>
+        )}
       </div>
     </div>
   );

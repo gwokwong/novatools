@@ -6,6 +6,7 @@ import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/provider";
+import { apiErrorMessage } from "@/lib/client-api";
 
 /** Buy a credit pack: creates a Creem checkout and redirects to it. */
 export function BuyCreditsButton({
@@ -31,13 +32,19 @@ export function BuyCreditsButton({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ packId }),
       });
-      const data = await res.json();
       if (!res.ok) {
         if (res.status === 401) {
           router.push(`/login?next=/pricing`);
           return;
         }
-        toast.error(data?.error ?? t("toasts.checkoutFailed"));
+        toast.error(await apiErrorMessage(res, t("toasts.checkoutFailed")));
+        return;
+      }
+      const data: { checkoutUrl?: string } | null = await res.json().catch(() => null);
+      // Creem's hosted checkout is on another origin: this must be a full
+      // navigation, not router.push.
+      if (!data?.checkoutUrl) {
+        toast.error(t("toasts.checkoutFailed"));
         return;
       }
       window.location.href = data.checkoutUrl;

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/localized-link";
 import { site, tools } from "@/lib/site";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -28,6 +28,9 @@ export function SiteFooter() {
           <Link href="/terms-of-service" className="hover:text-foreground">
             {t("common.terms")}
           </Link>
+          <a href={`mailto:${site.supportEmail}`} className="hover:text-foreground">
+            {site.supportEmail}
+          </a>
         </nav>
       </div>
     </footer>

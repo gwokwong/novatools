@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/localized-link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Coins, LoaderCircle } from "lucide-react";
@@ -11,6 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SIGNUP_BONUS_CREDITS } from "@/lib/pricing";
 import { useI18n } from "@/lib/i18n/provider";
+import { apiErrorMessage } from "@/lib/client-api";
+
+// The password hasher on the server accepts at most 72 bytes.
+const MAX_PASSWORD_LENGTH = 72;
 
 export default function SignupForm() {
   const router = useRouter();
@@ -32,16 +36,17 @@ export default function SignupForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
       if (!res.ok) {
-        toast.error(data?.error ?? t("toasts.authFailed"));
+        toast.error(await apiErrorMessage(res, t("toasts.authFailed")));
         return;
       }
-      toast.success(
-        t("auth.createdToast", { credits: SIGNUP_BONUS_CREDITS }),
-      );
+      const data = await res.json();
+      if (data.emailSent) toast.success(t("auth.createdToast"));
+      else toast.warning(t("auth.emailFailed"));
       router.push("/dashboard");
       router.refresh();
+    } catch {
+      toast.error(t("toasts.networkError"));
     } finally {
       setBusy(false);
     }
@@ -63,7 +68,9 @@ export default function SignupForm() {
               <Label htmlFor="email">{t("auth.email")}</Label>
               <Input
                 id="email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -74,9 +81,12 @@ export default function SignupForm() {
               <Label htmlFor="password">{t("auth.passwordLabel")}</Label>
               <Input
                 id="password"
+                name="password"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={8}
+                maxLength={MAX_PASSWORD_LENGTH}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t("auth.passwordPh")}
@@ -86,7 +96,17 @@ export default function SignupForm() {
               {busy ? <LoaderCircle className="animate-spin" /> : t("auth.signupBtn")}
             </Button>
           </form>
-          <p className="mt-4 text-center text-sm text-muted-foreground">
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            {t("auth.legalPrefix")}{" "}
+            <Link href="/terms-of-service" className="underline hover:text-foreground">
+              {t("legal.termsTitle")}
+            </Link>{" "}
+            {t("auth.legalJoin")}{" "}
+            <Link href="/privacy-policy" className="underline hover:text-foreground">
+              {t("legal.privacyTitle")}
+            </Link>
+          </p>
+          <p className="mt-3 text-center text-sm text-muted-foreground">
             {t("auth.hasAccount")}{" "}
             <Link href="/login" className="font-medium text-primary hover:underline">
               {t("auth.loginCta")}

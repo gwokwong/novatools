@@ -12,6 +12,9 @@ const FALLBACK = {
   hint: "PNG, JPG or WebP",
 };
 
+/** The picker's `accept` list. Dropping a file bypasses it, so the type is checked again. */
+const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
 export interface UploadedImage {
   file: File;
   base64: string; // data URL
@@ -31,6 +34,7 @@ export function UploadZone({
   multiple = false,
   maxFiles = 1,
   maxFileSizeMb = 10,
+  disabled = false,
   onFiles,
   className,
   label = FALLBACK.label,
@@ -39,12 +43,14 @@ export function UploadZone({
   multiple?: boolean;
   maxFiles?: number;
   maxFileSizeMb?: number;
+  disabled?: boolean;
   onFiles: (files: UploadedImage[]) => void;
   className?: string;
   label?: string;
   hint?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const selectionVersion = useRef(0);
   const { t } = useI18n();
   const [dragOver, setDragOver] = useState(false);
   const [items, setItems] = useState<UploadedImage[]>([]);
@@ -52,10 +58,13 @@ export function UploadZone({
 
   const handleFiles = useCallback(
     async (fileList: FileList | File[]) => {
+      if (disabled) return;
+      const version = ++selectionVersion.current;
       setError(null);
-      const files = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+      const picked = Array.from(fileList);
+      const files = picked.filter((f) => ACCEPTED_TYPES.includes(f.type));
       if (files.length === 0) {
-        setError(t("upload.selectImages"));
+        setError(t(picked.length > 0 ? "upload.unsupportedType" : "upload.selectImages"));
         return;
       }
       const limit = multiple ? maxFiles : 1;
@@ -68,27 +77,40 @@ export function UploadZone({
         setError(t("upload.tooLarge", { name: oversized.name, mb: maxFileSizeMb }));
         return;
       }
-      const uploaded: UploadedImage[] = [];
-      for (const file of selected) {
-        const base64 = await fileToDataUrl(file);
-        uploaded.push({ file, base64, previewUrl: base64 });
+      setItems([]);
+      onFiles([]);
+      try {
+        const uploaded: UploadedImage[] = [];
+        for (const file of selected) {
+          const base64 = await fileToDataUrl(file);
+          uploaded.push({ file, base64, previewUrl: base64 });
+        }
+        if (version !== selectionVersion.current) return;
+        setItems(uploaded);
+        onFiles(uploaded);
+      } catch {
+        if (version === selectionVersion.current) setError(t("upload.readFailed"));
       }
-      setItems(uploaded);
-      onFiles(uploaded);
     },
-    [multiple, maxFiles, maxFileSizeMb, onFiles],
+    [disabled, multiple, maxFiles, maxFileSizeMb, onFiles, t],
   );
 
   return (
     <div className={className}>
       <div
         role="button"
-        tabIndex={0}
-        onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => e.key === "Enter" && inputRef.current?.click()}
+        aria-disabled={disabled}
+        tabIndex={disabled ? -1 : 0}
+        onClick={() => !disabled && inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (!disabled && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
         onDragOver={(e) => {
           e.preventDefault();
-          setDragOver(true);
+          if (!disabled) setDragOver(true);
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => {
@@ -99,6 +121,7 @@ export function UploadZone({
         className={cn(
           "flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-colors",
           dragOver ? "border-primary bg-accent" : "border-border hover:border-primary/50",
+          disabled && "cursor-not-allowed opacity-50",
         )}
       >
         <ImagePlus className="size-8 text-muted-foreground" />
@@ -107,8 +130,9 @@ export function UploadZone({
         <input
           ref={inputRef}
           type="file"
-          accept="image/png,image/jpeg,image/webp"
+          accept={ACCEPTED_TYPES.join(",")}
           multiple={multiple}
+          disabled={disabled}
           className="hidden"
           onChange={(e) => {
             if (e.target.files) void handleFiles(e.target.files);
@@ -116,7 +140,11 @@ export function UploadZone({
           }}
         />
       </div>
-      {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       {items.length > 0 && (
         <div className="mt-3">
           <div className="mb-1 flex items-center justify-between">
@@ -126,12 +154,14 @@ export function UploadZone({
             <Button
               variant="ghost"
               size="sm"
+              disabled={disabled}
               onClick={() => {
+                selectionVersion.current += 1;
                 setItems([]);
                 onFiles([]);
               }}
             >
-              <X className="size-3.5" /> Clear
+                <X className="size-3.5" /> {t("common.clear")}
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">

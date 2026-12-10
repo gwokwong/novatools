@@ -1,15 +1,15 @@
 "use client";
 
 import { toast } from "sonner";
-import { LOCALE_COOKIE, translate } from "./i18n/config";
+import { translate } from "./i18n/config";
 import { dictEn } from "./i18n/en";
 import { dictZh } from "./i18n/zh";
+import { localizedHref } from "./i18n/routing";
 
-/** Locale from cookie (client-side), falling back to en. */
+/** Follow the actual rendered page, including a direct /zh visit. */
 function clientLocale(): "en" | "zh" {
   if (typeof document === "undefined") return "en";
-  const match = document.cookie.match(new RegExp(`${LOCALE_COOKIE}=(en|zh)`));
-  return match?.[1] === "zh" ? "zh" : "en";
+  return document.documentElement.lang.startsWith("zh") ? "zh" : "en";
 }
 
 /** Translator for non-component modules (toasts in API helpers). */
@@ -26,6 +26,24 @@ export class ClientApiError extends Error {
   ) {
     super(message);
   }
+}
+
+/**
+ * Message for a failed call: the API's own when it sent one. A proxy error
+ * page, gateway timeout or 502 has no JSON body, so those fall back instead
+ * of surfacing a bare status code (or a network page) to the user.
+ */
+export async function apiErrorMessage(res: Response, fallback: string): Promise<string> {
+  const data: { error?: unknown; code?: unknown } | null = await res.json().catch(() => null);
+  const verificationMessages: Record<string, string> = {
+    EMAIL_NOT_CONFIGURED: "auth.emailNotConfigured",
+    EMAIL_DELIVERY_FAILED: "auth.emailFailed",
+    VERIFICATION_INVALID: "auth.invalidVerification",
+    VERIFICATION_RATE_LIMIT: "auth.verificationRateLimit",
+  };
+  if (typeof data?.code === "string" && verificationMessages[data.code]) return ct(verificationMessages[data.code]);
+  if (data && typeof data.error === "string" && data.error) return data.error;
+  return res.status >= 500 ? ct("toasts.serverError") : fallback;
 }
 
 /** GET JSON and return parsed body, turning errors into ClientApiError. */
@@ -48,30 +66,45 @@ export async function apiPost<T>(
   body: unknown,
   method: "POST" | "PUT" = "POST",
 ): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    const message = ct("toasts.networkError");
+    toast.error(message);
+    throw new ClientApiError(message);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const code = data?.code;
-    const message = data?.error ?? `Request failed (${res.status})`;
+    const message =
+      data?.error ?? (res.status >= 500 ? ct("toasts.serverError") : `Request failed (${res.status})`);
     if (code === "INSUFFICIENT_CREDITS") {
       toast.error(ct("toasts.notEnoughCredits"), {
         description: ct("toasts.notEnoughCreditsDesc", { message }),
         action: {
           label: ct("toasts.buyCreditsAction"),
-          onClick: () => (window.location.href = "/pricing"),
+          // A full document load is intended here: there is no router in a
+          // toast action, and it must also clear state from any page.
+          onClick: () => (window.location.href = localizedHref("/pricing", clientLocale())),
         },
       });
     } else if (res.status === 401) {
       toast.error(ct("toasts.pleaseLogIn"));
+      // Session gone: reload the whole document rather than patch client state.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
     } else {
       toast.error(message);
     }
     throw new ClientApiError(message, code, res.status);
+  }
+  if (data?.mock && !url.endsWith("/remove-bg")) {
+    toast.warning(ct("toasts.demoResult"));
   }
   return data as T;
 }
@@ -116,6 +149,9 @@ export async function fileToDataUrl(file: File): Promise<string> {
 
 export async function fetchAsDataUrl(url: string): Promise<string> {
   const res = await fetch(url);
+  if (!res.ok) {
+    throw new ClientApiError(await apiErrorMessage(res, ct("toasts.networkError")), undefined, res.status);
+  }
   const blob = await res.blob();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

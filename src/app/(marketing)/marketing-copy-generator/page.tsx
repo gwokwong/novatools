@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
+import { getLocale } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { ToolPageShell } from "@/components/shared/tool-page-shell";
 import { CopyClient } from "@/components/tools/copy-client";
 import { getToolPageContent } from "@/lib/i18n/tool-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getToolPageContent("copy");
-  return {
-    title: content.name,
-    description: content.intro,
-    alternates: { canonical: "/marketing-copy-generator" },
-  };
+  return pageMetadata("/marketing-copy-generator", await getLocale(), content.name, content.intro);
 }
 
 export default async function CopyPage() {

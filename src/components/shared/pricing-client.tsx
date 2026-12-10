@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { Check, Coins } from "lucide-react";
-import { CREDIT_PACKS, TOOL_COSTS, SIGNUP_BONUS_CREDITS } from "@/lib/pricing";
+import { CREDIT_PACKS, TOOL_COSTS, SIGNUP_BONUS_CREDITS, formatUsd } from "@/lib/pricing";
 import { site, tools } from "@/lib/site";
 import { useI18n } from "@/lib/i18n/provider";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +48,7 @@ export function PricingClient() {
                 <CardTitle>{t(`pricing.packs.${pack.id}.name`)}</CardTitle>
                 <CardDescription>
                   <span className="text-3xl font-bold text-foreground">
-                    ${pack.priceUsd}
+                    {formatUsd(pack.priceUsd)}
                   </span>
                   <span className="ml-2 text-sm">
                     {pack.credits.toLocaleString("en-US")} {t("common.credits")}
@@ -68,7 +67,7 @@ export function PricingClient() {
                 </ul>
                 <p className="text-xs text-muted-foreground">
                   {t("pricing.per100", {
-                    price: ((pack.priceUsd / pack.credits) * 100).toFixed(1),
+                    price: ((pack.priceUsd / pack.credits) * 100).toFixed(2),
                   })}
                 </p>
                 <BuyCreditsButton

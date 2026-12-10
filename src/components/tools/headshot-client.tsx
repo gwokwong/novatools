@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,18 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { UploadZone, type UploadedImage } from "@/components/shared/upload-zone";
 import { useI18n } from "@/lib/i18n/provider";
-import { apiGet, apiPost, fetchAsDataUrl } from "@/lib/client-api";
+import { apiGet, apiPost, downloadDataUrl, fetchAsDataUrl } from "@/lib/client-api";
+import { parseServerDate } from "@/lib/utils";
+
+type JobState = "queued" | "training" | "generating" | "succeeded" | "failed";
+
+interface Job {
+  id: string;
+  status: JobState;
+  images: string[];
+  error: string | null;
+  updatedAt: string;
+}
 
 interface JobResponse {
   jobId: string;
@@ -23,38 +34,102 @@ interface JobResponse {
 }
 
 interface JobStatus {
-  job: {
-    id: string;
-    status: "queued" | "training" | "generating" | "succeeded" | "failed";
-    images: string[];
-    error: string | null;
-  };
+  job: Job;
   progress?: { generated: number; total: number };
 }
+
+const POLL_MS = 15_000;
+/** A finished job is only brought back shortly after it completed. */
+const RESTORE_WINDOW_MS = 60 * 60_000;
 
 export function HeadshotClient() {
   const { t } = useI18n();
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [style, setStyle] = useState("corporate");
   const [busy, setBusy] = useState(false);
-  const [phase, setPhase] = useState<JobStatus["job"]["status"] | null>(null);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [phase, setPhase] = useState<JobState | null>(null);
   const [progress, setProgress] = useState({ generated: 0, total: 8 });
   const [results, setResults] = useState<string[]>([]);
-  const [jobId, setJobId] = useState<string | null>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [restored, setRestored] = useState(false);
+  const [restoring, setRestoring] = useState(true);
+  const running = jobId !== null || phase === "generating" || phase === "training";
 
+  // Bring back the latest job when the page loads: the server keeps
+  // generating after a reload or a closed tab, and the results of a paid job
+  // must not be stranded there.
   useEffect(() => {
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
+    let stopped = false;
+    apiGet<{ jobs: Job[] }>("/api/tools/headshot")
+      .then(({ jobs }) => {
+        if (stopped) return;
+        const job = jobs[0];
+        if (job?.status === "generating") {
+          setPhase("generating");
+          setRestored(true);
+          setResults(job.images);
+          setProgress({ generated: job.images.length, total: 8 });
+          setJobId(job.id);
+        } else if (
+          job?.status === "succeeded" &&
+          Date.now() - parseServerDate(job.updatedAt) < RESTORE_WINDOW_MS
+        ) {
+          setRestored(true);
+          setResults(job.images);
+        }
+      })
+      .catch(() => {
+        // Not signed in, or the API is unavailable: nothing to restore.
+      })
+      .finally(() => {
+        if (!stopped) setRestoring(false);
+      });
+    return () => { stopped = true; };
   }, []);
 
+  // Follows the active job until it settles. One effect serves a job that was
+  // just started and one restored on load.
+  useEffect(() => {
+    if (!jobId) return;
+    let stopped = false;
+    async function check() {
+      try {
+        const { job, progress } = await apiGet<JobStatus>(`/api/tools/headshot/${jobId}`);
+        if (stopped) return;
+        setPhase(job.status);
+        setResults(job.images);
+        if (progress) setProgress(progress);
+        if (job.status === "succeeded" || job.status === "failed") {
+          // Drop the id as well as stopping the timer, so a re-run of this
+          // effect cannot announce the same outcome twice.
+          stopped = true;
+          clearInterval(timer);
+          setJobId(null);
+          if (job.status === "succeeded") {
+            toast.success(t("tools.headshot.client.doneToast", { count: job.images.length }));
+          } else {
+            toast.error(job.error ?? t("tools.headshot.client.failedToast"));
+          }
+        }
+      } catch {
+        // transient poll errors are fine
+      }
+    }
+    const timer = setInterval(() => void check(), POLL_MS);
+    void check();
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [jobId, t]);
+
   async function start() {
-    if (images.length < 4) {
+    if (images.length < 1) {
       toast.error(t("tools.headshot.client.needMore"));
       return;
     }
     setBusy(true);
+    setRestored(false);
     setResults([]);
     try {
       const data = await apiPost<JobResponse>("/api/tools/headshot", {
@@ -64,16 +139,10 @@ export function HeadshotClient() {
         })),
         style,
       });
-      setJobId(data.jobId);
-      setPhase(data.status as JobStatus["job"]["status"]);
       setProgress({ generated: 0, total: 8 });
-      toast.info(
-        data.status === "training"
-          ? t("tools.headshot.client.startedTraining")
-          : t("tools.headshot.client.startedGenerating"),
-      );
-      poll(data.jobId);
-      timerRef.current = setInterval(() => poll(data.jobId), 15_000);
+      setPhase("generating");
+      setJobId(data.jobId); // hands over to the polling effect
+      toast.info(t("tools.headshot.client.startedGenerating"));
     } catch {
       // handled
     } finally {
@@ -81,25 +150,11 @@ export function HeadshotClient() {
     }
   }
 
-  async function poll(id: string) {
+  async function download(url: string, index: number) {
     try {
-      const data = await apiGet<JobStatus>(`/api/tools/headshot/${id}`);
-      const { job } = data;
-      setPhase(job.status);
-      setResults(job.images);
-      if (data.progress) setProgress(data.progress);
-      if (job.status === "succeeded" || job.status === "failed") {
-        if (timerRef.current) clearInterval(timerRef.current);
-        if (job.status === "succeeded") {
-          toast.success(
-            t("tools.headshot.client.doneToast", { count: job.images.length }),
-          );
-        } else {
-          toast.error(job.error ?? t("tools.headshot.client.failedToast"));
-        }
-      }
+      downloadDataUrl(await fetchAsDataUrl(url), `headshot-${index}.png`);
     } catch {
-      // transient poll errors are fine
+      toast.error(t("toasts.networkError"));
     }
   }
 
@@ -130,8 +185,8 @@ export function HeadshotClient() {
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label>{t(`${ns}.style`)}</Label>
-          <Select value={style} onValueChange={setStyle}>
-            <SelectTrigger>
+          <Select value={style} onValueChange={setStyle} disabled={busy || running}>
+            <SelectTrigger aria-label={t(`${ns}.style`)}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -146,21 +201,15 @@ export function HeadshotClient() {
       </div>
 
       <UploadZone
+        disabled={busy || running}
         multiple
         maxFiles={12}
-        onFiles={(files) => {
-          setImages(files);
-          if (files.length > 0 && files.length < 4) {
-            toast.warning(
-              t(`${ns}.tooFew`, { count: files.length }),
-            );
-          }
-        }}
+        onFiles={setImages}
         label={t(`${ns}.uploadLabel`)}
         hint={t(`${ns}.uploadHint`)}
       />
 
-      <Button onClick={start} disabled={busy || images.length < 4} className="w-full">
+      <Button onClick={start} disabled={restoring || busy || images.length < 1 || running} className="w-full">
         {busy ? (
           <>
             <LoaderCircle className="animate-spin" /> {t(`${ns}.starting`)}
@@ -170,7 +219,7 @@ export function HeadshotClient() {
         )}
       </Button>
 
-      {phase && phase !== "succeeded" && phase !== "failed" && (
+      {running && (
         <div className="space-y-2 rounded-xl border p-4">
           <p className="flex items-center gap-2 text-sm font-medium">
             <LoaderCircle className="size-4 animate-spin text-primary" />
@@ -186,31 +235,31 @@ export function HeadshotClient() {
       )}
 
       {results.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {results.map((url, i) => (
-            <div key={i} className="group relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={url}
-                alt={`headshot ${i + 1}`}
-                className="aspect-square w-full rounded-lg border object-cover"
-              />
-              <Button
-                variant="secondary"
-                size="icon"
-                className="absolute right-2 top-2 opacity-0 transition-opacity group-hover:opacity-100"
-                onClick={async () => {
-                  const dataUrl = await fetchAsDataUrl(url);
-                  const a = document.createElement("a");
-                  a.href = dataUrl;
-                  a.download = `headshot-${i + 1}.png`;
-                  a.click();
-                }}
-              >
-                <Download className="size-4" />
-              </Button>
-            </div>
-          ))}
+        <div className="space-y-3">
+          {restored && (
+            <p className="text-xs text-muted-foreground">{t(`${ns}.restoredNote`)}</p>
+          )}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {results.map((url, i) => (
+              <div key={url} className="group relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={url}
+                  alt={`headshot ${i + 1}`}
+                  className="aspect-square w-full rounded-lg border object-cover"
+                />
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  aria-label={`${t("common.download")} headshot ${i + 1}`}
+                  className="absolute right-2 top-2 transition-opacity focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                  onClick={() => void download(url, i + 1)}
+                >
+                  <Download className="size-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

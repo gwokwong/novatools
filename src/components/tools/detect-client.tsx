@@ -58,6 +58,8 @@ export function DetectClient() {
     <div className="space-y-4">
       <Textarea
         value={text}
+        maxLength={60000}
+        aria-label={t("tools.detect.name")}
         onChange={(e) => setText(e.target.value)}
         placeholder={t(`${ns}.placeholder`)}
         className="min-h-48"

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="paper" x1="11" y1="13" x2="40" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#EAF0FF"/><stop offset="1" stop-color="#ADB6F6"/></linearGradient>
+    <linearGradient id="pen" x1="34" y1="17" x2="49" y2="38" gradientUnits="userSpaceOnUse"><stop stop-color="#FBC9F1"/><stop offset="1" stop-color="#AB6DE9"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dy="2" stdDeviation="1.5" flood-color="#292065" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <rect x="7" y="15" width="38" height="43" rx="7" transform="rotate(-6 26 36)" fill="#6E6BC0"/>
+    <rect x="7" y="12" width="38" height="43" rx="7" transform="rotate(-6 26 33)" fill="url(#paper)"/>
+    <path d="M15 23L32 21M16 31L27 30M17 46L29 45" stroke="#8589D0" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M28 42L33 29L48 10C51 7 59 13 56 17L41 36Z" fill="#7145AF"/>
+    <path d="M27 39L32 26L47 7C50 4 58 10 55 14L40 33Z" fill="url(#pen)"/>
+    <path d="M27 39L30 29L40 33Z" fill="#FFE3AC"/>
+    <path d="M27 39L29 34L32 37Z" fill="#795693"/>
+    <path d="M46 10L52 15" stroke="#FFF0FF" stroke-width="3"/>
+    <path d="M35 27L47 12" stroke="#FFE5FB" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <path d="M15 3L17 8L22 10L17 12L15 17L13 12L8 10L13 8Z" fill="#FFE1A0"/>
+  <path d="M52 37L54 43L60 45L54 47L52 53L50 47L44 45L50 43Z" fill="#FFC7EC"/>
+</svg>

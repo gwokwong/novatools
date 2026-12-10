@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shared/localized-link";
 import { redirect } from "next/navigation";
 import { Coins } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { getBalance, getLedger } from "@/lib/credits";
-import { CREDIT_PACKS } from "@/lib/pricing";
-import { isCreemConfigured } from "@/lib/creem";
+import { getCreditAccount } from "@/lib/credits";
+import { CREDIT_PACKS, formatUsd, getPack } from "@/lib/pricing";
+import { serverApi } from "@/lib/server-api";
 import { getLocale, translator } from "@/lib/i18n/server";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,11 +21,17 @@ export default async function BillingPage() {
   const locale = await getLocale();
   const tr = translator(locale);
 
-  const balance = getBalance(session.userId);
-  const purchases = getLedger(session.userId, 50).filter(
+  const { balance, ledger } = await getCreditAccount();
+  const purchases = ledger.filter(
     (e) => e.reason === "purchase" || e.reason === "revoke",
   );
-  const configured = isCreemConfigured();
+  const purchaseLabel = (entry: (typeof purchases)[number]) => {
+    const pack = getPack(entry.meta?.packId ?? "");
+    return pack
+      ? `${tr(`pricing.packs.${pack.id}.name`)} · ${Math.abs(entry.delta).toLocaleString("en-US")} ${tr("common.credits")}`
+      : tr("dashboard.reasons.purchase");
+  };
+  const { configured } = await serverApi<{ configured: boolean }>("/api/billing/checkout");
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
@@ -56,7 +62,7 @@ export default async function BillingPage() {
                   {tr(`pricing.packs.${pack.id}.name`)}
                 </CardTitle>
                 <p className="text-2xl font-bold">
-                  ${pack.priceUsd}
+                  {formatUsd(pack.priceUsd)}
                   <span className="ml-1 text-sm font-normal text-muted-foreground">
                     / {pack.credits.toLocaleString("en-US")} {tr("common.credits")}
                   </span>
@@ -89,9 +95,7 @@ export default async function BillingPage() {
                   <div key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
                     <div>
                       <p className="font-medium">
-                        {p.reason === "purchase"
-                          ? `${(p.meta as { packId?: string })?.packId ?? ""} ${tr("dashboard.packSuffix")}`
-                          : tr("dashboard.revokedLabel")}
+                        {p.reason === "purchase" ? purchaseLabel(p) : tr("dashboard.revokedLabel")}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {new Date(p.createdAt).toLocaleString(

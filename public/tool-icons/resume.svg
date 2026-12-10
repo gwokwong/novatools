@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="paper" x1="15" y1="5" x2="45" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF5FF"/><stop offset="1" stop-color="#CDB2FA"/></linearGradient>
+    <linearGradient id="badge" x1="39" y1="36" x2="58" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF3BC"/><stop offset="1" stop-color="#FFBA77"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dy="2" stdDeviation="1.5" flood-color="#292065" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <rect x="9" y="9" width="40" height="49" rx="7" transform="rotate(-7 29 33)" fill="#9568CF"/>
+    <rect x="9" y="6" width="40" height="49" rx="7" transform="rotate(-7 29 30)" fill="url(#paper)"/>
+    <circle cx="22" cy="21" r="8" fill="#B19AE9"/>
+    <circle cx="22" cy="19" r="3" fill="#FFE1C3"/>
+    <path d="M17 26C17 20 27 20 27 26" fill="#FBE3FC"/>
+    <path d="M35 16L41 15M35 22L41 21M17 35L40 32M18 42L34 40M19 48L29 47" stroke="#AB84D8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 48L42 61L49 57L54 61L55 47Z" fill="#B37BEA"/>
+    <circle cx="49" cy="44" r="12" fill="url(#badge)"/>
+    <path d="M49 36L51 41L56 42L52 46L53 51L49 48L44 51L45 46L41 42L47 41Z" fill="#F7FAFF"/>
+  </g>
+</svg>

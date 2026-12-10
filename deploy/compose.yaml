@@ -1,0 +1,45 @@
+name: novatools
+services:
+  app:
+    image: novatools:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        GOPROXY: ${GO_MODULE_PROXY:-https://goproxy.cn,direct}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?请填写网站 HTTPS 地址}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:?请填写支持邮箱}
+        GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+    env_file:
+      - ../.env.production
+    environment:
+      NODE_ENV: production
+      DB_DRIVER: mysql
+      DATA_DIR: /app/data
+      GO_HOST: 127.0.0.1
+      GO_PORT: "8080"
+      GO_API_URL: http://127.0.0.1:8080
+      TRUSTED_PROXIES: 127.0.0.1,::1
+    ports:
+      # Nginx on the host forwards HTTPS traffic here. Go/MySQL stay private.
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - app_data:/app/data
+      - ./mysql-certs:/app/mysql-certs:ro
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 7s
+      start_period: 30s
+      retries: 4
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  app_data:

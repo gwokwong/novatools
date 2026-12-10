@@ -30,7 +30,7 @@ export const dictZh = {
       nav: "抠图",
       name: "AI 抠图去背景",
       intro:
-        "上传图片，几秒得到干净的透明 PNG——适合电商主图、缩略图和设计素材。",
+        "AI 抠图将 PNG、JPG 或 WebP 照片转为透明背景 PNG。单张不超过 10 MB、2500 万像素，每张消耗 1 积分。",
       cost: "1 积分 / 张",
       how: [
         "上传任意 PNG、JPG 或 WebP，最大 10 MB。",
@@ -63,14 +63,14 @@ export const dictZh = {
         placeholder: "透明 PNG 结果将显示在这里",
         downloadPng: "下载 PNG",
         doneToast: "完成——已用 {cost} 积分，剩余 {balance}",
-        mockWarn: "演示模式：配置 REPLICATE_API_TOKEN 后可获得生产级效果。",
+        mockWarn: "当前仅为演示预览，不扣积分。真实抠图服务尚未开通。",
       },
     },
     compliance: {
       nav: "图片合规",
       name: "电商图片合规检查",
       intro:
-        "被拒的商品图就是损失的订单。上架前先按平台规则体检商品图，再一键修复背景和尺寸问题。",
+        "按 Amazon、eBay、Etsy 或 Shopify 的主图规则检查商品照片。检查消耗 1 积分，背景与画布修复另收 1 积分；结果仅供预检，不能替代平台审核。",
       cost: "1 积分 / 检查，1 积分 / 修复",
       how: [
         "选择平台（Amazon、eBay、Etsy 或 Shopify）。",
@@ -108,28 +108,30 @@ export const dictZh = {
         fixing: "正在修复图片…",
         fixedToast: "已按平台规格修复图片（1 积分）",
         downloadFixed: "下载 {marketplace} 合规图",
+        verdicts: { pass: "合规", warning: "需修改", fail: "不合规" },
+        severities: { high: "高", medium: "中", low: "低" },
       },
     },
     headshot: {
       nav: "AI 头像",
       name: "AI 商务头像",
       intro:
-        "上传 4-12 张自拍，生成 8 张影棚级专业头像——不用摄影师，不花棚拍钱。",
+        "上传 1–12 张参考照片，选择商务、创意或户外风格，生成 8 张商务头像。每组消耗 100 积分，效果取决于照片质量和图像服务。",
       cost: "100 积分 / 8 张",
       how: [
-        "上传 4-12 张不同角度、不同背景的自拍，效果最好。",
-        "我们在你的脸上微调一个专属 AI 模型（约 15-20 分钟）。",
+        "上传 1-12 张不同角度、不同背景的自拍，效果最好。",
+        "AI 以你的照片为参考生成头像，并保留面部特征。",
         "选择风格：商务、创意或户外。",
-        "收到 8 张精修头像，可下载 PNG。训练失败会自动全额退积分。",
+        "收到 8 张精修头像，可下载 PNG。生成失败会自动全额退积分。",
       ],
       faqs: [
         {
           q: "应该上传什么样的照片？",
-          a: "清晰、光线好的自拍，脸要从不同角度可见。不要墨镜、不要重度滤镜、不要合影。6-10 张效果最好。",
+          a: "清晰、光线好的自拍，脸要从不同角度可见。不要墨镜、不要重度滤镜、不要合影。一张清晰照片即可开始。",
         },
         {
           q: "需要等多久？",
-          a: "训练约 15-20 分钟，之后每张头像几秒生成。可以关掉页面稍后回来，任务会继续跑。",
+          a: "生成时间取决于图像服务。每完成一张会更新进度，离开页面后任务也会继续。",
         },
         {
           q: "生成的照片版权归谁？",
@@ -143,18 +145,18 @@ export const dictZh = {
       client: {
         howTitle: "怎么用",
         howBody:
-          "上传 4-12 张不同角度/背景的自拍（不要墨镜）。我们在你的脸上微调 AI 模型，然后生成 8 张专业头像。训练约 15-20 分钟；保持本页打开或稍后回来。",
+          "上传 1-12 张不同角度/背景的自拍（不要墨镜）。AI 以你的照片为参考，保留面部特征并生成 8 张专业头像，每完成一张会更新进度。",
         style: "头像风格",
         styles: {
           corporate: "商务（西装、影棚）",
           creative: "创意（休闲、彩色背景）",
           outdoor: "户外（黄金时刻）",
         },
-        uploadLabel: "上传 4-12 张自拍",
+        uploadLabel: "上传 1-12 张自拍",
         uploadHint: "不同角度和背景效果最好。每单 100 积分（8 张头像）。",
         button: "生成头像（100 积分）",
         starting: "正在开始…",
-        needMore: "请至少上传 4 张照片（理想 6-10 张）",
+        needMore: "请至少上传一张清晰照片",
         tooFew: "只选了 {count} 张照片——至少需要 4 张",
         startedTraining: "训练已开始——通常需要 15-20 分钟，可以先离开稍后回来。",
         startedGenerating: "正在生成头像…",
@@ -163,13 +165,14 @@ export const dictZh = {
         jobLabel: "任务编号：{jobId}",
         doneToast: "完成！已生成 {count} 张头像。",
         failedToast: "头像生成失败——积分已自动退还。",
+        restoredNote: "以下是你最近一次头像任务的结果",
       },
     },
     detect: {
       nav: "AI 检测",
       name: "AI 内容检测",
       intro:
-        "估算一段文字由 AI 生成的概率，每句话都有颜色标注——信号在哪里一目了然。",
+        "估算文字的 AI 写作倾向，并逐句标注。每满或不足 1000 词消耗 1 积分，中日韩字符逐字计数；评分不能证明作者身份。",
       cost: "1 积分 / 千词",
       how: [
         "粘贴要检测的文字（文章、论文、产品文案…）。",
@@ -180,7 +183,7 @@ export const dictZh = {
       faqs: [
         {
           q: "检测准确率有多高？",
-          a: "没有任何检测器 100% 准确——本工具提供的是概率估算而非证据。80% 以上且逐句信号一致的分数是强指标，但请务必结合人工判断。",
+          a: "分数是模型估算，不是经过校准的概率，也不能证明作者身份。任何分数阈值都不能判定是否使用 AI，应结合上下文和原始写作过程核对。",
         },
         {
           q: "支持哪些语言？",
@@ -215,7 +218,7 @@ export const dictZh = {
       nav: "去 AI 味",
       name: "AI 文本人味化",
       intro:
-        "粘贴 AI 生成的文字，改写成自然节奏、句长多变、没有 AI 腔调的人味文本——意思不变。",
+        "以自然、随意、专业或学术语气改写文字，保留原意。每满或不足 1000 词消耗 2 积分；改写不保证任何 AI 检测分数。",
       cost: "2 积分 / 千词",
       how: [
         "粘贴 AI 生成的草稿（博客、产品文案、邮件…）。",
@@ -226,7 +229,7 @@ export const dictZh = {
       faqs: [
         {
           q: "能通过 AI 检测器吗？",
-          a: "改写会消除检测器依赖的特征，分数通常大幅下降——但我们不做保证。写出高质量的人味文字才是目标，可以用我们的检测器验证。",
+          a: "改写的目标是让表达更清晰自然，不保证降低检测分数，也不能证明作者身份。请核对改写后的事实，并确认是否符合你的表达习惯。",
         },
         {
           q: "意思能完全保留吗？",
@@ -262,7 +265,7 @@ export const dictZh = {
       nav: "营销文案",
       name: "营销文案生成器",
       intro:
-        "描述一次产品，五个平台直接出可发布文案——Instagram 文案、TikTok 开场、广告标题、产品描述、话题标签。",
+        "为选定平台各生成 5 条营销文案，可选 Instagram、TikTok、广告标题、产品描述与话题标签。每次消耗 1 积分，发布前需核对产品信息。",
       cost: "1 积分 / 次",
       how: [
         "填写产品名、简短描述和目标受众。",
@@ -319,9 +322,9 @@ export const dictZh = {
     },
     resume: {
       nav: "简历优化",
-      name: "简历 ATS 优化",
+      name: "AI 简历生成与 ATS 优化",
       intro:
-        "大多数简历在 HR 看到“你”之前就被 ATS 软件筛掉了。粘贴简历和职位描述——获得 ATS 评分、关键词分析和优化改写。",
+        "根据真实经历生成简历，或按职位描述优化已有简历。每次消耗 10 积分，返回关键词建议和可编辑草稿；ATS 分数仅为估算。",
       cost: "10 积分 / 次",
       how: [
         "粘贴现有简历和目标职位的职位描述。",
@@ -348,6 +351,12 @@ export const dictZh = {
         },
       ],
       client: {
+        modeLabel: "简历模式",
+        optimizeMode: "优化已有简历",
+        generateMode: "生成新简历",
+        notesLabel: "你的经历、教育背景与技能 *",
+        notesPh: "填写姓名、联系方式、真实工作经历、教育背景、技能与成果（至少 50 字）。缺失信息会保留为待填写项。",
+        generateButton: "生成简历并分析 ATS（10 积分）",
         targetRole: "目标职位（可选）",
         targetRolePh: "例如：资深前端工程师",
         resumeLabel: "你的简历（粘贴文字）*",
@@ -368,13 +377,14 @@ export const dictZh = {
         printPdf: "打印 / 保存 PDF",
         changesTitle: "改动说明",
         mdCopied: "Markdown 已复制",
+        severities: { high: "高", medium: "中", low: "低" },
       },
     },
     policy: {
       nav: "法律文件",
       name: "隐私政策与服务条款生成",
       intro:
-        "上线当天就要法律页面，不用付律师账单。回答六个问题，生成贴合你业务的隐私政策和服务条款，含 GDPR 和 CCPA 条款。",
+        "根据业务信息起草隐私政策与服务条款，可选 GDPR 和 CCPA 章节。两份文档共消耗 5 积分；未知信息保留占位符，发布前需法律审阅。",
       cost: "5 积分 / 两份文件",
       how: [
         "填写公司名、网站和联系邮箱。",
@@ -426,7 +436,7 @@ export const dictZh = {
         jurisdictions: "司法辖区 *",
         button: "生成隐私政策 + 服务条款（5 积分）",
         running: "正在起草文件…",
-        fillError: "公司名和至少一个司法辖区为必填",
+        fillError: "请填写公司名，并至少勾选一项数据类型和一个司法辖区",
         disclaimer:
           "这些草稿只是起点，不构成法律意见。发布前请律师审阅，处理敏感数据时尤其如此。",
       },
@@ -437,16 +447,16 @@ export const dictZh = {
     faqTitle: "常见问题",
   },
   home: {
-    badge: "注册送 {credits} 积分 · 无订阅",
+    badge: "验证邮箱送 {credits} 积分 · 无订阅",
     title1: "业务所需的所有 AI 工具，",
-    title2: "在同一张画布",
+    title2: "在同一个站点",
     subtitle:
       "抠图去背景、电商图片合规体检、AI 头像、文字去 AI 味、营销文案、简历 ATS 优化、法律文件生成——统一积分计费，永不过期。",
-    ctaPrimary: "免费开始",
+    ctaPrimary: "进入创作工作台",
     ctaSecondary: "查看积分包",
     pickTitle: "选择工具",
     pickSubtitle: "八个影棚级 AI 工具，一份积分。",
-    madeWith: "NovaTools 出品案例",
+    madeWith: "创作灵感 · 探索工具的更多用法",
     categories: {
       All: "全部",
       Images: "图片",
@@ -457,7 +467,7 @@ export const dictZh = {
     steps: [
       {
         title: "领免费积分",
-        text: "注册账号即得 {credits} 积分——足够把每个工具都试一遍。",
+        text: "注册并验证邮箱后得 {credits} 积分，可体验工具。商务头像包需 100 积分。",
       },
       {
         title: "随便用",
@@ -465,19 +475,19 @@ export const dictZh = {
       },
       {
         title: "用完再充",
-        text: "积分包 $5.9 起，永不过期。Creem 收款——税费代缴，全球可用。",
+        text: "积分包 $5.90 起，永不过期。Creem 收款——税费代缴，全球可用。",
       },
     ],
     bottomLine: "按量付费。无订阅。积分永不过期。",
     examples: {
       "Studio-clean product cutout": "影棚级商品抠图",
       "Amazon main image, auto-fixed": "Amazon 主图一键达标",
-      "LinkedIn headshot from 8 selfies": "8 张自拍变 LinkedIn 头像",
-      "Essay: 92% → 11% AI-likelihood": "论文：AI 概率 92% → 11%",
+      "LinkedIn headshot from 8 selfies": "自拍变 LinkedIn 商务头像",
+      "Essay: 92% → 11% AI-likelihood": "逐句查看 AI 写作特征",
       "Robotic blog post → human voice": "机器人腔 → 人味文章",
       "5 TikTok hooks in one shot": "一次生成 5 条 TikTok 开场",
-      "ATS score 38 → 87 for one JD": "同一份 JD：ATS 评分 38 → 87",
-      "GDPR privacy policy in 2 minutes": "2 分钟生成 GDPR 隐私政策",
+      "ATS score 38 → 87 for one JD": "按目标职位优化简历关键词",
+      "GDPR privacy policy in 2 minutes": "起草 GDPR 隐私政策",
       "White-background listing set": "纯白背景商品图套装",
       "Corporate portrait pack ×8": "商务形象照 ×8",
       "Launch captions for Instagram": "新品发布 Instagram 文案",
@@ -498,15 +508,15 @@ export const dictZh = {
     language: "语言",
   },
   seo: {
-    homeTitle: "{name} — 面向卖家、营销人和求职者的 AI 工具箱",
+    homeTitle: "{name} — 一站式 AI 工具箱",
     homeDescription:
       "AI 抠图去背景、电商图片合规检查、AI 商务头像、文字去 AI 味、营销文案生成、简历 ATS 优化、法律文件生成——统一积分计费。",
     pricingTitle: "价格——按量付费积分，无订阅",
     pricingDescription:
-      "$5.9 起的积分包，永不过期，8 个 AI 工具通用：抠图、头像、去 AI 味、简历优化等。",
+      "$5.90 起的积分包，永不过期，8 个 AI 工具通用：抠图、头像、去 AI 味、简历优化等。",
   },
   pricing: {
-    badge: "注册送 {credits} 积分",
+    badge: "验证邮箱送 {credits} 积分",
     title: "按量付费积分",
     subtitle:
       "无订阅，无月账单。用完再充——积分永不过期，所有工具通用。",
@@ -524,7 +534,7 @@ export const dictZh = {
       },
       pro: {
         name: "专业包",
-        perks: ["400 积分", "永不过期", "头像生成优先队列"],
+        perks: ["400 积分", "永不过期", "8 个工具通用"],
       },
       business: {
         name: "商务包",
@@ -543,13 +553,27 @@ export const dictZh = {
     noAccount: "还没有账号？",
     signupCta: "免费注册",
     signupTitle: "创建账号",
-    signupSubtitle: "送 {credits} 免费积分，无需绑卡",
+    signupSubtitle: "验证邮箱送 {credits} 免费积分，无需绑卡",
     passwordLabel: "密码（至少 8 位）",
     signupBtn: "免费注册",
     hasAccount: "已经有账号？",
     loginCta: "去登录",
     tooShort: "密码至少需要 8 个字符",
-    createdToast: "账号创建成功——{credits} 免费积分已到账！",
+    createdToast: "账号已创建，请查收验证邮件，验证后领取积分。",
+    verifyTitle: "验证邮箱",
+    verifyNotice: "请查看 {email} 的邮件并点击验证链接，领取一次性 {credits} 注册积分。也请检查垃圾邮件。链接 24 小时内有效，重发需间隔一分钟。已领过注册积分的账号不会再次赠送。",
+    resendEmail: "重发验证邮件",
+    emailSent: "验证邮件已发送，请检查收件箱和垃圾邮件。",
+    emailFailed: "邮件发送失败，账号已保留。请登录工作台，一分钟后重发验证邮件。",
+    emailNotConfigured: "注册与验证邮件暂不可用，请稍后重试。",
+    invalidVerification: "验证链接无效或已过期，请登录工作台重发验证邮件。",
+    verificationRateLimit: "验证请求过于频繁，请稍后重试。",
+    verifyInstructions: "确认邮箱后领取一次性 {credits} 注册积分。验证链接 24 小时内有效。",
+    verifyButton: "确认验证邮箱",
+    verified: "邮箱已验证，注册积分可使用。每个账号仅赠送一次。",
+    openDashboard: "进入工作台",
+    legalPrefix: "创建账号即表示你同意我们的",
+    legalJoin: "和",
   },
   dashboard: {
     title: "工作台",
@@ -557,6 +581,7 @@ export const dictZh = {
     buyCredits: "购买积分",
     yourUsage: "用量统计",
     runsSuffix: "次",
+    downloadResult: "下载已保存结果（JSON）",
     recentActivity: "最近动态",
     noActivity: "还没有记录——去试试工具吧！",
     balance: "余额",
@@ -575,17 +600,18 @@ export const dictZh = {
     title: "账单",
     subtitle: "积分包为一次性购买，由 Creem 收款。积分永不过期。",
     notConfigured:
-      "支付尚未配置（缺少 Creem API 密钥）。请在环境变量中设置 CREEM_API_KEY 和产品 ID 以开启收款。",
+      "支付服务尚未开通，请稍后再试。",
     creditsAvailable: "可用积分",
     buy: "购买",
     history: "购买记录",
     noPurchases: "暂无购买记录。",
     successTitle: "支付成功",
-    paidTitle: "支付已确认",
-    paidSubtitle: "感谢购买！积分正在加入你的账户。",
+    paidTitle: "正在核对支付",
+    paidSubtitle: "支付确认后，积分会加入你的账户。",
     justBought: "刚购买：{pack}——{credits} 积分",
     waiting: "如果新积分还没显示，请几秒后刷新——确认通过 webhook 到达。",
     waitingPoll: "等待支付确认…（余额：{balance}）",
+    pendingConfirmation: "尚未收到支付确认，请稍后查看账单记录。",
     added: "{credits} 积分已到账——余额 {balance}",
     goDashboard: "前往工作台",
     historyCta: "账单记录",
@@ -593,6 +619,7 @@ export const dictZh = {
     supportLink: "隐私政策页上的支持邮箱联系我们",
   },
   toasts: {
+    demoResult: "当前为演示结果：尚未配置 AI 服务，此预览并非 AI 生成，不扣积分。",
     notEnoughCredits: "积分不足",
     notEnoughCreditsDesc: "{message}——请前往价格页充值。",
     buyCreditsAction: "购买积分",
@@ -600,12 +627,22 @@ export const dictZh = {
     authFailed: "登录失败，请检查邮箱和密码",
     checkoutFailed: "无法发起支付",
     networkError: "网络错误，请重试",
+    serverError: "服务出了点问题，请稍后重试。",
   },
   upload: {
+    readFailed: "无法读取图片，请重新选择。",
     selectImages: "请选择图片文件",
+    unsupportedType: "仅支持 PNG、JPG 和 WebP 图片",
     onlyFirst: "仅使用了前 {limit} 张图片",
     tooLarge: "“{name}”超过 {mb} MB",
     filesSelected: "已选择 {count} 个文件",
+  },
+  errors: {
+    title: "出了点问题",
+    description: "服务遇到意外问题，请稍后重试。",
+    retry: "重试",
+    notFoundTitle: "页面不存在",
+    notFoundBody: "链接可能已失效或输入有误。",
   },
   legal: {
     privacyTitle: "隐私政策",

@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shared/localized-link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, Coins } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { getBalance, getLedger, getUsageByTool } from "@/lib/credits";
+import { getCreditAccount } from "@/lib/credits";
 import { getLocale, translator } from "@/lib/i18n/server";
 import { tools } from "@/lib/site";
 import { TOOL_COSTS } from "@/lib/pricing";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ToolIcon } from "@/components/shared/tool-icon";
-import { TOOL_GRADIENTS } from "@/components/shared/tool-showcase-cards";
+import { ToolArt } from "@/components/shared/tool-art";
+import { TOOL_GRADIENTS } from "@/lib/tool-design";
 import { cn } from "@/lib/utils";
+import { VerificationNotice } from "@/components/shared/email-verification";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -24,9 +25,7 @@ export default async function DashboardPage() {
   const locale = await getLocale();
   const tr = translator(locale);
 
-  const balance = getBalance(session.userId);
-  const ledger = getLedger(session.userId, 30);
-  const usage = getUsageByTool(session.userId);
+  const { balance, ledger, usage, emailVerified, completedRunIds } = await getCreditAccount();
   const reasonLabel = (reason: string) =>
     tr(`dashboard.reasons.${reason}`) !== `dashboard.reasons.${reason}`
       ? tr(`dashboard.reasons.${reason}`)
@@ -52,6 +51,8 @@ export default async function DashboardPage() {
           </Button>
         </div>
       </div>
+
+      {!emailVerified && <VerificationNotice email={session.email} />}
 
       {usage.length > 0 && (
         <section className="mt-8">
@@ -97,6 +98,11 @@ export default async function DashboardPage() {
                           locale === "zh" ? "zh-CN" : "en-US",
                         )}
                       </p>
+                      {completedRunIds.includes(entry.id) && (
+                        <a href={`/api/tools/runs/${entry.id}`} download className="text-xs text-primary underline">
+                          {tr("dashboard.downloadResult")}
+                        </a>
+                      )}
                     </div>
                     <div className="text-right">
                       <p
@@ -139,7 +145,7 @@ export default async function DashboardPage() {
               />
               <div className="relative flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <ToolIcon name={tool.icon} className="size-6 text-white drop-shadow" />
+                  <ToolArt name={tool.icon} className="size-11 drop-shadow" />
                   <div>
                     <p className="text-sm font-semibold text-white drop-shadow">
                       {tr(`tools.${tool.key}.name`)}

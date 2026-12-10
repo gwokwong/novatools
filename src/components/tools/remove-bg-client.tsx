@@ -28,6 +28,7 @@ export function RemoveBgClient() {
   const [result, setResult] = useState<RemoveBgResponse | null>(null);
   const [resultDataUrl, setResultDataUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   async function handleFiles(files: UploadedImage[]) {
     setImage(files[0] ?? null);
@@ -38,14 +39,14 @@ export function RemoveBgClient() {
   async function run() {
     if (!image) return;
     setBusy(true);
+    setResult(null);
+    setResultDataUrl(null);
     try {
       const data = await apiPost<RemoveBgResponse>("/api/tools/remove-bg", {
         imageBase64: dataUrlToBase64(image.base64),
         mimeType: mimeTypeFromDataUrl(image.base64),
       });
-      const dataUrl = await fetchAsDataUrl(data.imageUrl);
       setResult(data);
-      setResultDataUrl(dataUrl);
       if (data.mock) {
         toast.warning(t("tools.remove-bg.client.mockWarn"));
       }
@@ -62,15 +63,30 @@ export function RemoveBgClient() {
     }
   }
 
+  async function download() {
+    if (!result) return;
+    setDownloading(true);
+    try {
+      const dataUrl = resultDataUrl ?? await fetchAsDataUrl(result.imageUrl);
+      setResultDataUrl(dataUrl);
+      downloadDataUrl(dataUrl, "no-background.png");
+    } catch {
+      toast.error(t("toasts.networkError"));
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <div>
         <UploadZone
+          disabled={busy || downloading}
           onFiles={handleFiles}
           label={t("tools.remove-bg.client.uploadLabel")}
           hint={t("tools.remove-bg.client.uploadHint")}
         />
-        <Button className="mt-4 w-full" onClick={run} disabled={!image || busy}>
+        <Button className="mt-4 w-full" onClick={run} disabled={!image || busy || downloading}>
           {busy ? (
             <>
               <LoaderCircle className="animate-spin" /> {t("tools.remove-bg.client.running")}
@@ -81,7 +97,7 @@ export function RemoveBgClient() {
         </Button>
       </div>
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-4">
-        {result && resultDataUrl && image ? (
+        {result && image ? (
           <>
             <div className="flex w-full gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -92,7 +108,7 @@ export function RemoveBgClient() {
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={resultDataUrl}
+                src={resultDataUrl ?? result.imageUrl}
                 alt="result"
                 className="max-h-64 w-1/2 rounded-lg border bg-[repeating-conic-gradient(#3f3f46_0%_25%,#18181b_0%_50%)] bg-[length:16px_16px] object-contain"
               />
@@ -102,7 +118,8 @@ export function RemoveBgClient() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => downloadDataUrl(resultDataUrl, "no-background.png")}
+                disabled={downloading}
+                onClick={() => void download()}
               >
                 <Download className="size-4" /> {t("tools.remove-bg.client.downloadPng")}
               </Button>

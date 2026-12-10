@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="photo" x1="12" y1="9" x2="42" y2="51" gradientUnits="userSpaceOnUse"><stop stop-color="#D7F9FF"/><stop offset="1" stop-color="#789CFF"/></linearGradient>
+    <linearGradient id="pink" x1="32" y1="27" x2="55" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD2EE"/><stop offset="1" stop-color="#DB66C2"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dy="2" stdDeviation="1.5" flood-color="#292065" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <rect x="7" y="10" width="39" height="42" rx="8" transform="rotate(-8 26 31)" fill="#5263BE"/>
+    <rect x="7" y="7" width="39" height="42" rx="8" transform="rotate(-8 26 28)" fill="url(#photo)"/>
+    <path d="M13 37L23 23L31 31L38 24L46 42L15 46Z" fill="#F2FBFF"/>
+    <circle cx="18" cy="17" r="5" fill="#FFF1B3"/>
+    <path d="M12 12L34 9" stroke="white" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M39 44L25 21M44 39L57 21" stroke="#F8EEFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M41 40L32 25" stroke="#C2B4F3" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="35" cy="49" r="8" fill="url(#pink)"/><circle cx="52" cy="46" r="8" fill="url(#pink)"/>
+    <circle cx="35" cy="49" r="3.5" fill="#7345AA"/><circle cx="52" cy="46" r="3.5" fill="#7345AA"/>
+    <circle cx="43" cy="38" r="2.5" fill="#FFDB96"/>
+  </g>
+  <path d="M53 5L55 10L60 12L55 14L53 19L51 14L46 12L51 10Z" fill="#FFE6A2"/>
+</svg>

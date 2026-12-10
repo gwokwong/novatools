@@ -28,7 +28,7 @@ export const dictEn = {
       nav: "Remove BG",
       name: "Background Remover",
       intro:
-        "Upload a photo and get a clean transparent PNG in seconds — perfect for product listings, thumbnails, and design work.",
+        "AI background removal converts PNG, JPG or WebP photos into transparent PNGs. Uploads must be 10 MB or smaller and at most 25 megapixels. Each image costs 1 credit.",
       cost: "1 credit / image",
       how: [
         "Upload any PNG, JPG or WebP up to 10 MB.",
@@ -62,14 +62,14 @@ export const dictEn = {
         downloadPng: "Download PNG",
         doneToast: "Done — {cost} credit used, {balance} left",
         mockWarn:
-          "Mock mode: set REPLICATE_API_TOKEN for production-quality results.",
+          "Demo preview only. No credits charged. Real background removal is not configured.",
       },
     },
     compliance: {
       nav: "Checker",
       name: "Marketplace Image Checker",
       intro:
-        "Rejected listings cost sales. Audit your product images against marketplace rules before you upload — then auto-fix background and sizing issues in one click.",
+        "Check product photos against Amazon, eBay, Etsy or Shopify image guidelines. Each check costs 1 credit; background and canvas fixes cost 1 additional credit. Results are guidance, not platform approval.",
       cost: "1 credit / check, 1 credit / fix",
       how: [
         "Pick your marketplace (Amazon, eBay, Etsy or Shopify).",
@@ -107,28 +107,30 @@ export const dictEn = {
         fixing: "Fixing image…",
         fixedToast: "Image fixed to marketplace spec (1 credit)",
         downloadFixed: "Download {marketplace}-ready image",
+        verdicts: { pass: "Pass", warning: "Needs attention", fail: "Not compliant" },
+        severities: { high: "High", medium: "Medium", low: "Low" },
       },
     },
     headshot: {
       nav: "Headshot",
       name: "AI Business Headshot",
       intro:
-        "Upload 4-12 selfies and get a pack of 8 studio-quality professional headshots — no photographer, no studio fee.",
+        "Generate 8 business headshots from 1–12 reference photos in corporate, creative or outdoor styles. Each set costs 100 credits. Results depend on your photos and the image provider.",
       cost: "100 credits / pack of 8",
       how: [
-        "Upload 4-12 varied selfies — different angles and backgrounds work best.",
-        "We fine-tune an AI model on your face (about 15-20 minutes).",
+        "Upload 1-12 varied selfies — different angles and backgrounds work best.",
+        "AI transforms your reference photos while preserving your facial features.",
         "Pick a style: corporate, creative or outdoor.",
-        "Receive 8 polished headshots, downloadable as PNGs. If training fails, your credits are refunded automatically.",
+        "Receive 8 polished headshots, downloadable as PNGs. If generation fails, your credits are refunded automatically.",
       ],
       faqs: [
         {
           q: "What kind of photos should I upload?",
-          a: "Clear, well-lit selfies with your face visible from different angles. No sunglasses, no heavy filters, no group photos. 6-10 photos give the best results.",
+          a: "Clear, well-lit selfies with your face visible from different angles. No sunglasses, no heavy filters, no group photos. You can start with one clear photo.",
         },
         {
           q: "How long does it take?",
-          a: "Training takes about 15-20 minutes, then each headshot generates in seconds. You can leave the page and come back — your job keeps running.",
+          a: "Generation time depends on the image provider. Progress updates as each photo is ready. Your job continues if you leave the page.",
         },
         {
           q: "Who owns the generated photos?",
@@ -142,19 +144,19 @@ export const dictEn = {
       client: {
         howTitle: "How it works",
         howBody:
-          "Upload 4-12 varied selfies (different angles/backgrounds, no sunglasses). We fine-tune an AI model on your face, then generate 8 professional headshots. Training takes ~15-20 minutes; keep this tab open or come back later.",
+          "Upload 1-12 varied selfies (different angles/backgrounds, no sunglasses). AI edits your reference photos into 8 professional headshots while preserving facial identity. Progress updates as each photo is ready.",
         style: "Headshot style",
         styles: {
           corporate: "Corporate (suit, studio)",
           creative: "Creative (casual, color backdrop)",
           outdoor: "Outdoor (golden hour)",
         },
-        uploadLabel: "Upload 4-12 selfies",
+        uploadLabel: "Upload 1-12 selfies",
         uploadHint:
           "Different angles & backgrounds work best. 100 credits per job (8 headshots).",
         button: "Generate headshots (100 credits)",
         starting: "Starting…",
-        needMore: "Upload at least 4 photos (ideally 6-10)",
+        needMore: "Upload at least one clear photo",
         tooFew: "Only {count} photos selected — at least 4 needed",
         startedTraining:
           "Training started — this usually takes 15-20 minutes. You can leave this page and come back.",
@@ -165,13 +167,14 @@ export const dictEn = {
         doneToast: "Done! {count} headshots generated.",
         failedToast:
           "Headshot generation failed — credits refunded.",
+        restoredNote: "Results from your most recent headshot job",
       },
     },
     detect: {
       nav: "Detector",
       name: "AI Content Detector",
       intro:
-        "Get a probability estimate of whether a text was generated by AI, with every sentence color-coded — so you can see exactly where the signals are.",
+        "Estimate AI writing likelihood with sentence-level highlights. Each started 1,000 words costs 1 credit; CJK characters count individually. Scores cannot establish who wrote a text.",
       cost: "1 credit / 1,000 words",
       how: [
         "Paste the text you want to check (articles, essays, product copy…).",
@@ -182,7 +185,7 @@ export const dictEn = {
       faqs: [
         {
           q: "How accurate is AI detection?",
-          a: "No detector is 100% accurate — this tool provides a probabilistic estimate, not proof. Scores above ~80% with consistent sentence-level signals are strong indicators, but always apply human judgment.",
+          a: "The score is a model estimate, not a calibrated probability or proof of authorship. No score threshold establishes whether a person used AI; review the context and original writing process.",
         },
         {
           q: "What languages does it support?",
@@ -218,7 +221,7 @@ export const dictEn = {
       nav: "Humanizer",
       name: "AI Humanizer",
       intro:
-        "Paste AI-generated text and get it rewritten with natural rhythm, varied sentence length and zero AI-tell phrases — same meaning, human voice.",
+        "Rewrite text in a neutral, casual, professional or academic tone while preserving its meaning. Each started 1,000 words costs 2 credits. Rewriting does not guarantee any AI detector score.",
       cost: "2 credits / 1,000 words",
       how: [
         "Paste your AI-generated draft (blog post, product copy, email…).",
@@ -229,7 +232,7 @@ export const dictEn = {
       faqs: [
         {
           q: "Will it pass AI detectors?",
-          a: "The rewrite removes the patterns detectors key on, so scores usually drop dramatically — but we make no guarantee. Quality human-sounding writing is the goal; use our detector to verify.",
+          a: "Rewriting aims to improve clarity and natural phrasing. It does not guarantee a lower detector score or establish authorship. Review the result for accuracy and your intended voice.",
         },
         {
           q: "Does it preserve the meaning exactly?",
@@ -265,7 +268,7 @@ export const dictEn = {
       nav: "Copywriter",
       name: "Marketing Copy Generator",
       intro:
-        "Describe your product once and get five publish-ready variants for every format you need — Instagram captions, TikTok hooks, ad headlines, product descriptions and hashtags.",
+        "Generate five marketing copy variants per selected platform: Instagram, TikTok, ad headlines, product descriptions or hashtags. Each run costs 1 credit. Review claims before publishing.",
       cost: "1 credit / run",
       how: [
         "Enter your product name, a short description and your target audience.",
@@ -324,9 +327,9 @@ export const dictEn = {
     },
     resume: {
       nav: "Resume",
-      name: "Resume & ATS Optimizer",
+      name: "AI Resume Builder & ATS Optimizer",
       intro:
-        "Most resumes are filtered out by ATS software before a human sees them. Paste your resume and the job description — get an ATS score, keyword analysis, and an optimized rewrite.",
+        "Generate a resume from factual notes or optimize an existing resume against a job description. Each run costs 10 credits and returns keyword feedback and an editable draft. ATS scores are estimates.",
       cost: "10 credits / run",
       how: [
         "Paste your current resume text and the job description you're targeting.",
@@ -353,6 +356,12 @@ export const dictEn = {
         },
       ],
       client: {
+        modeLabel: "Resume mode",
+        optimizeMode: "Optimize existing resume",
+        generateMode: "Generate a new resume",
+        notesLabel: "Your experience, education & skills *",
+        notesPh: "Add your name, contact details, real work experience, education, skills and achievements. At least 50 characters; unknown details stay as placeholders.",
+        generateButton: "Generate resume & ATS review (10 credits)",
         targetRole: "Target role (optional)",
         targetRolePh: "e.g. Senior Frontend Engineer",
         resumeLabel: "Your resume (paste text) *",
@@ -374,13 +383,14 @@ export const dictEn = {
         printPdf: "Print / Save PDF",
         changesTitle: "What changed",
         mdCopied: "Markdown copied",
+        severities: { high: "High", medium: "Medium", low: "Low" },
       },
     },
     policy: {
       nav: "Policy",
       name: "Privacy Policy & Terms Generator",
       intro:
-        "Launch-day legal pages without the lawyer bill. Answer six questions, get a Privacy Policy and Terms of Service tailored to your business, with GDPR and CCPA sections.",
+        "Draft a privacy policy and terms of service from your business details, with GDPR and CCPA options. Both documents cost 5 credits. Unknown details stay as placeholders; legal review is required.",
       cost: "5 credits / both documents",
       how: [
         "Enter your company name, website and contact email.",
@@ -432,7 +442,8 @@ export const dictEn = {
         jurisdictions: "Jurisdictions *",
         button: "Generate Privacy Policy + Terms (5 credits)",
         running: "Drafting documents…",
-        fillError: "Company name and at least one jurisdiction are required",
+        fillError:
+          "Enter a company name and pick at least one data type and one jurisdiction",
         disclaimer:
           "These drafts are a starting point, not legal advice. Have a lawyer review before publishing, especially if you process sensitive data.",
       },
@@ -443,16 +454,16 @@ export const dictEn = {
     faqTitle: "Frequently asked questions",
   },
   home: {
-    badge: "{credits} free credits on signup · no subscription",
+    badge: "{credits} free credits after email verification · no subscription",
     title1: "Every AI tool your business needs,",
-    title2: "on one canvas",
+    title2: "on one site",
     subtitle:
       "Remove backgrounds, audit marketplace images, generate headshots, humanize AI text, write copy, tailor resumes and draft legal pages — powered by simple credits that never expire.",
-    ctaPrimary: "Start creating",
+    ctaPrimary: "Enter workspace",
     ctaSecondary: "See credit packs",
     pickTitle: "Pick a tool",
     pickSubtitle: "Eight studio-grade AI tools, one credit balance.",
-    madeWith: "Made with NovaTools",
+    madeWith: "Explore what you can create",
     categories: {
       All: "All",
       Images: "Images",
@@ -463,7 +474,7 @@ export const dictEn = {
     steps: [
       {
         title: "Grab free credits",
-        text: "Create an account and get {credits} credits — enough to try every tool.",
+        text: "Create an account and verify your email to get {credits} credits to try tools. Headshot packs cost 100 credits.",
       },
       {
         title: "Use any tool",
@@ -471,7 +482,7 @@ export const dictEn = {
       },
       {
         title: "Top up when you need",
-        text: "Credit packs from $5.9, never expire. Checkout by Creem — taxes handled, worldwide.",
+        text: "Credit packs from $5.90, never expire. Checkout by Creem — taxes handled, worldwide.",
       },
     ],
     bottomLine: "Pay-as-you-go. No subscription. Credits never expire.",
@@ -479,11 +490,11 @@ export const dictEn = {
       "Studio-clean product cutout": "Studio-clean product cutout",
       "Amazon main image, auto-fixed": "Amazon main image, auto-fixed",
       "LinkedIn headshot from 8 selfies": "LinkedIn headshot from 8 selfies",
-      "Essay: 92% → 11% AI-likelihood": "Essay: 92% → 11% AI-likelihood",
+      "Essay: 92% → 11% AI-likelihood": "Explore sentence-level AI signals",
       "Robotic blog post → human voice": "Robotic blog post → human voice",
       "5 TikTok hooks in one shot": "5 TikTok hooks in one shot",
-      "ATS score 38 → 87 for one JD": "ATS score 38 → 87 for one JD",
-      "GDPR privacy policy in 2 minutes": "GDPR privacy policy in 2 minutes",
+      "ATS score 38 → 87 for one JD": "Match your resume to a job description",
+      "GDPR privacy policy in 2 minutes": "Draft a GDPR privacy policy",
       "White-background listing set": "White-background listing set",
       "Corporate portrait pack ×8": "Corporate portrait pack ×8",
       "Launch captions for Instagram": "Launch captions for Instagram",
@@ -504,15 +515,15 @@ export const dictEn = {
     language: "Language",
   },
   seo: {
-    homeTitle: "{name} — AI toolbox for sellers, marketers & job seekers",
+    homeTitle: "{name} — All-in-one AI toolbox",
     homeDescription:
       "Remove image backgrounds, check marketplace compliance, generate AI headshots, humanize AI text, write marketing copy, optimize resumes for ATS, and generate legal policies — all with simple credits.",
     pricingTitle: "Pricing — Pay-as-you-go Credits, No Subscription",
     pricingDescription:
-      "Simple credit packs from $5.9. Credits never expire and work across all 8 AI tools: background removal, headshots, humanizer, resume optimizer and more.",
+      "Simple credit packs from $5.90. Credits never expire and work across all 8 AI tools: background removal, headshots, humanizer, resume optimizer and more.",
   },
   pricing: {
-    badge: "{credits} free credits on signup",
+    badge: "{credits} free credits after email verification",
     title: "Pay-as-you-go credits",
     subtitle:
       "No subscription. No monthly bill. Grab a pack when you need it — credits never expire and work on every tool.",
@@ -530,7 +541,7 @@ export const dictEn = {
       },
       pro: {
         name: "Pro",
-        perks: ["400 credits", "Never expires", "Priority queue for headshots"],
+        perks: ["400 credits", "Never expires", "All 8 tools"],
       },
       business: {
         name: "Business",
@@ -549,13 +560,27 @@ export const dictEn = {
     noAccount: "No account?",
     signupCta: "Sign up free",
     signupTitle: "Create your account",
-    signupSubtitle: "{credits} free credits, no card required",
+    signupSubtitle: "Verify your email for {credits} free credits, no card required",
     passwordLabel: "Password (min 8 characters)",
     signupBtn: "Sign up free",
     hasAccount: "Already have an account?",
     loginCta: "Log in",
     tooShort: "Password must be at least 8 characters",
-    createdToast: "Account created — {credits} free credits added!",
+    createdToast: "Account created — check your email to claim your credits.",
+    verifyTitle: "Verify your email",
+    verifyNotice: "Check {email} and follow the link to claim your one-time {credits} signup credits. Check spam too. Links expire in 24 hours; wait one minute before resending. Accounts that already received signup credits do not receive another bonus.",
+    resendEmail: "Resend verification email",
+    emailSent: "Verification email sent. Check your inbox and spam folder.",
+    emailFailed: "Email could not be sent. Your account is saved; sign in and resend from your dashboard in one minute.",
+    emailNotConfigured: "Registration and verification mail are currently unavailable. Please try again later.",
+    invalidVerification: "This verification link is invalid or expired. Sign in and request a new email from your dashboard.",
+    verificationRateLimit: "Too many verification requests. Please wait before trying again.",
+    verifyInstructions: "Confirm your email to claim your one-time {credits} signup credits. The link expires in 24 hours.",
+    verifyButton: "Confirm email",
+    verified: "Email verified. Your signup credits are available. Each account receives the bonus once.",
+    openDashboard: "Open dashboard",
+    legalPrefix: "By creating an account, you agree to our",
+    legalJoin: "and",
   },
   dashboard: {
     title: "Dashboard",
@@ -564,6 +589,7 @@ export const dictEn = {
     yourUsage: "Your usage",
     runsSuffix: "runs",
     recentActivity: "Recent activity",
+    downloadResult: "Download saved result (JSON)",
     noActivity: "No activity yet — try a tool!",
     balance: "balance",
     jumpBack: "Jump back in",
@@ -582,18 +608,19 @@ export const dictEn = {
     subtitle:
       "Credit packs are one-time purchases processed by Creem. Credits never expire.",
     notConfigured:
-      "Payments are not configured yet (missing Creem API keys). Set CREEM_API_KEY and product IDs in your environment to enable checkout.",
+      "Payments are not available yet. Please try again later.",
     creditsAvailable: "credits available",
     buy: "Buy",
     history: "Purchase history",
     noPurchases: "No purchases yet.",
     successTitle: "Payment received",
-    paidTitle: "Payment confirmed",
-    paidSubtitle: "Thank you! Your credits are being added to your account.",
+    paidTitle: "Checking your payment",
+    paidSubtitle: "Your credits will appear once payment is confirmed.",
     justBought: "just bought: {pack} — {credits} credits",
     waiting:
       "If your new credits aren't visible yet, refresh in a few seconds — confirmation arrives via webhook.",
     waitingPoll: "Waiting for payment confirmation… (balance: {balance})",
+    pendingConfirmation: "Payment confirmation has not arrived yet. Check your billing history shortly.",
     added: "{credits} credits added — balance {balance}",
     goDashboard: "Go to dashboard",
     historyCta: "Billing history",
@@ -601,6 +628,7 @@ export const dictEn = {
     supportLink: "the support address on our privacy page",
   },
   toasts: {
+    demoResult: "Demo result: AI is not configured. This preview was not generated by AI. No credits were charged.",
     notEnoughCredits: "Not enough credits",
     notEnoughCreditsDesc:
       "{message} — top up on the pricing page.",
@@ -609,12 +637,22 @@ export const dictEn = {
     authFailed: "Login failed — check your email and password",
     checkoutFailed: "Could not start checkout",
     networkError: "Network error, please retry",
+    serverError: "Something went wrong on our side. Please try again.",
   },
   upload: {
+    readFailed: "Could not read the image. Please select it again.",
     selectImages: "Please select image files",
+    unsupportedType: "Only PNG, JPG and WebP images are supported",
     onlyFirst: "Only the first {limit} image(s) were used",
     tooLarge: '"{name}" exceeds {mb} MB',
     filesSelected: "{count} file(s) selected",
+  },
+  errors: {
+    title: "Something went wrong",
+    description: "The service hit an unexpected problem. Please try again in a moment.",
+    retry: "Try again",
+    notFoundTitle: "This page doesn't exist",
+    notFoundBody: "The link may be outdated or mistyped.",
   },
   legal: {
     privacyTitle: "Privacy Policy",

@@ -76,26 +76,32 @@ export function CopyClient() {
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label>{t(`${ns}.productName`)}</Label>
+          <Label htmlFor="copy-product-name">{t(`${ns}.productName`)}</Label>
           <Input
+            id="copy-product-name"
             value={productName}
+            maxLength={200}
             onChange={(e) => setProductName(e.target.value)}
             placeholder={t(`${ns}.productNamePh`)}
           />
         </div>
         <div className="space-y-2">
-          <Label>{t(`${ns}.audience`)}</Label>
+          <Label htmlFor="copy-audience">{t(`${ns}.audience`)}</Label>
           <Input
+            id="copy-audience"
             value={audience}
+            maxLength={500}
             onChange={(e) => setAudience(e.target.value)}
             placeholder={t(`${ns}.audiencePh`)}
           />
         </div>
       </div>
       <div className="space-y-2">
-        <Label>{t(`${ns}.description`)}</Label>
+        <Label htmlFor="copy-description">{t(`${ns}.description`)}</Label>
         <Textarea
+          id="copy-description"
           value={description}
+          maxLength={4000}
           onChange={(e) => setDescription(e.target.value)}
           placeholder={t(`${ns}.descriptionPh`)}
           className="min-h-24"
@@ -105,7 +111,7 @@ export function CopyClient() {
         <div className="space-y-2">
           <Label>{t(`${ns}.tone`)}</Label>
           <Select value={tone} onValueChange={setTone}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t(`${ns}.tone`)}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -124,6 +130,7 @@ export function CopyClient() {
               <button
                 key={id}
                 type="button"
+                aria-pressed={platforms.includes(id)}
                 onClick={() => togglePlatform(id)}
                 className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                   platforms.includes(id)
@@ -169,7 +176,8 @@ export function CopyClient() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                  aria-label={t("common.copy")}
+                  className="shrink-0 transition-opacity focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
                   onClick={() => {
                     void navigator.clipboard.writeText(v.text);
                     toast.success(t("common.copied"));

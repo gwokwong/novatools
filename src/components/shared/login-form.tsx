@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/localized-link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { LoaderCircle } from "lucide-react";
@@ -10,12 +10,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n/provider";
+import { apiErrorMessage } from "@/lib/client-api";
+import { safeNextPath } from "@/lib/utils";
 
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { t } = useI18n();
-  const next = params.get("next") ?? "/dashboard";
+  // ?next= is user-supplied: only a path on this site may be followed.
+  const next = safeNextPath(params.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,13 +32,14 @@ function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
       if (!res.ok) {
-        toast.error(data?.error ?? t("toasts.authFailed"));
+        toast.error(await apiErrorMessage(res, t("toasts.authFailed")));
         return;
       }
       router.push(next);
       router.refresh();
+    } catch {
+      toast.error(t("toasts.networkError"));
     } finally {
       setBusy(false);
     }
@@ -53,7 +57,9 @@ function LoginForm() {
             <Label htmlFor="email">{t("auth.email")}</Label>
             <Input
               id="email"
+              name="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -64,7 +70,9 @@ function LoginForm() {
             <Label htmlFor="password">{t("auth.password")}</Label>
             <Input
               id="password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}

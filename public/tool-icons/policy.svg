@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="book" x1="10" y1="7" x2="44" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#EBD9FF"/><stop offset="1" stop-color="#A37BE6"/></linearGradient>
+    <linearGradient id="shield" x1="35" y1="31" x2="57" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#D6F8FF"/><stop offset="1" stop-color="#8AABEF"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dy="2" stdDeviation="1.5" flood-color="#292065" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <rect x="8" y="8" width="39" height="49" rx="7" transform="rotate(-7 27 32)" fill="#704CA8"/>
+    <rect x="10" y="7" width="35" height="45" rx="5" transform="rotate(-7 27 29)" fill="#F5EEFF"/>
+    <path d="M14 7L39 4C42 4 44 6 44 9L49 49L17 53C12 54 9 52 9 48L5 15C4 10 8 8 14 7Z" fill="url(#book)"/>
+    <path d="M13 10L17 47" stroke="#F6DFFF" stroke-width="2" stroke-linecap="round"/>
+    <path d="M23 17L35 15M24 24L38 22M25 31L34 30" stroke="#F9F0FF" stroke-width="3" stroke-linecap="round"/>
+    <path d="M47 29C42 32 37 33 33 33V43C33 51 40 57 47 60C54 57 61 51 61 43V33C57 33 52 32 47 29Z" fill="#6284C6"/>
+    <path d="M47 27C42 30 37 31 33 31V41C33 49 40 55 47 58C54 55 61 49 61 41V31C57 31 52 30 47 27Z" fill="url(#shield)"/>
+    <rect x="41" y="39" width="12" height="10" rx="3" fill="#F3EDFF"/>
+    <path d="M43 39V37C43 32 51 32 51 37V39" stroke="#F3EDFF" stroke-width="3"/>
+    <circle cx="47" cy="44" r="1.5" fill="#8B74BD"/>
+  </g>
+</svg>

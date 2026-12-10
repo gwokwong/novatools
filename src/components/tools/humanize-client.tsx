@@ -52,7 +52,7 @@ export function HumanizeClient() {
         <div className="space-y-2">
           <Label>{t(`${ns}.tone`)}</Label>
           <Select value={tone} onValueChange={setTone}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t(`${ns}.tone`)}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -70,6 +70,8 @@ export function HumanizeClient() {
           <Label>{t(`${ns}.original`)}</Label>
           <Textarea
             value={text}
+            maxLength={60000}
+            aria-label={t(`${ns}.original`)}
             onChange={(e) => setText(e.target.value)}
             placeholder={t(`${ns}.placeholderIn`)}
             className="min-h-64"
@@ -79,6 +81,7 @@ export function HumanizeClient() {
           <Label>{t(`${ns}.output`)}</Label>
           <Textarea
             value={rewritten ?? ""}
+            aria-label={t(`${ns}.output`)}
             onChange={(e) => setRewritten(e.target.value)}
             placeholder={t(`${ns}.placeholderOut`)}
             className="min-h-64"

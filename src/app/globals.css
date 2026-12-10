@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.6;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -24,12 +26,14 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 
 /* Dark is the default theme (ref: ai.xiaowenan.com); opt back to light via `.light`. */
 :root {
+  /* Native scrollbars and form controls follow the theme instead of staying light. */
+  color-scheme: dark;
   --background: #09090b;
   --foreground: #fafafa;
   --card: #0c0c0f;
@@ -50,11 +54,16 @@
   --input: #232328;
   --ring: #6366f1;
   --radius: 0.5rem;
+  --hero-foreground: #f8fbff;
+  --hero-muted: #bac4d6;
+  --hero-badge: rgb(255 255 255 / 0.1);
+  --hero-border: rgb(255 255 255 / 0.2);
 }
 
 .light {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
+  color-scheme: light;
+  --background: #f6f7f9;
+  --foreground: #1c1c1e;
   --card: #ffffff;
   --card-foreground: #0a0a0a;
   --popover: #ffffff;
@@ -72,14 +81,25 @@
   --border: #e4e4e7;
   --input: #e4e4e7;
   --ring: #4f46e5;
+  --hero-foreground: #181b30;
+  --hero-muted: #515d73;
+  --hero-badge: rgb(255 255 255 / 0.72);
+  --hero-border: rgb(67 56 202 / 0.18);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html { scroll-behavior: smooth; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+  button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
   }
 }
 
@@ -101,10 +121,37 @@
     color: transparent;
   }
 
+  .light .text-gradient {
+    background-image: linear-gradient(100deg, #4338ca, #a21caf 50%, #0e7490);
+  }
+
+  .light .bg-hero-art {
+    background:
+      radial-gradient(60% 55% at 15% 20%, #e0e7ff 0%, transparent 65%),
+      radial-gradient(50% 50% at 85% 20%, #fae8ff 0%, transparent 65%),
+      radial-gradient(55% 60% at 80% 85%, #cffafe 0%, transparent 65%),
+      linear-gradient(135deg, #f8faff, #f5f3ff 55%, #f0fdfa);
+  }
+
+  .light .bg-hero-art ~ .glow-blob {
+    opacity: 0.15;
+  }
+
   /* soft glow blob used behind cards/sections */
   .glow-blob {
     filter: blur(90px);
     opacity: 0.5;
     pointer-events: none;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  .resume-print, .resume-print * { visibility: visible; }
+  .resume-print { position: absolute; inset: 0; max-height: none !important; overflow: visible !important; border: 0 !important; color: black; background: white; }
 }

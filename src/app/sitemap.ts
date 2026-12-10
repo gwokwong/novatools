@@ -1,19 +1,13 @@
 import type { MetadataRoute } from "next";
-import { site, tools } from "@/lib/site";
+import { site } from "@/lib/site";
+import { PUBLIC_PATHS, localizedPath } from "@/lib/i18n/routing";
+import { absoluteUrl, languageAlternates } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = site.url.replace(/\/$/, "");
-  const now = new Date();
-  return [
-    { url: base, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/pricing`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
-    ...tools.map((tool) => ({
-      url: `${base}${tool.href}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.9,
-    })),
-    { url: `${base}/privacy-policy`, lastModified: now, priority: 0.3 },
-    { url: `${base}/terms-of-service`, lastModified: now, priority: 0.3 },
-  ];
+  // Do not manufacture modification dates on every build/request.
+  return PUBLIC_PATHS.flatMap((path) => (["en", "zh"] as const).map((locale) => ({
+    url: absoluteUrl(localizedPath(path, locale)),
+    alternates: { languages: languageAlternates(path) },
+    ...(["/privacy-policy", "/terms-of-service"].includes(path) ? { lastModified: site.legalUpdated } : {}),
+  })));
 }

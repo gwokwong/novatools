@@ -1,13 +1,23 @@
 export const site = {
-  name: "NovaTools",
+  name: "Yanceva",
   tagline: "AI toolbox for sellers, marketers & job seekers",
   description:
     "Remove image backgrounds, check marketplace compliance, generate AI headshots, humanize AI text, write marketing copy, optimize resumes for ATS, and generate legal policies — all with simple credits.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  supportEmail: "support@novatools.example",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://yanceva.com",
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@yanceva.example",
   /** evaluated once at module load (build time for prerendered pages) */
   foundedYear: new Date().getFullYear(),
+  /** When the wording of /privacy-policy and /terms-of-service last changed. */
+  legalUpdated: "2026-12-08",
 } as const;
+
+/** "Last updated" line for the legal pages, in the reader's locale. */
+export function legalUpdatedDate(locale: "en" | "zh"): string {
+  return new Date(`${site.legalUpdated}T00:00:00Z`).toLocaleDateString(
+    locale === "zh" ? "zh-CN" : "en-US",
+    { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" },
+  );
+}
 
 export type ToolKey =
   | "remove-bg"

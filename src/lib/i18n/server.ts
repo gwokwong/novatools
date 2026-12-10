@@ -12,14 +12,16 @@ import { dictZh } from "./zh";
 const dictionaries: Record<Locale, Dictionary> = { en: dictEn, zh: dictZh };
 
 /**
- * Locale for the current request: cookie first, then Accept-Language,
- * then the default (en).
+ * Public pages get a locale from Proxy's normalized URL. Account pages
+ * retain the cookie / Accept-Language preference.
  */
 export async function getLocale(): Promise<Locale> {
+  const h = await headers();
+  const routeLocale = h.get("x-nova-locale");
+  if (routeLocale === "en" || routeLocale === "zh") return routeLocale;
   const store = await cookies();
   const saved = store.get(LOCALE_COOKIE)?.value;
   if (saved === "en" || saved === "zh") return saved;
-  const h = await headers();
   const accept = (h.get("accept-language") ?? "").toLowerCase().trim();
   if (accept.startsWith("zh")) return "zh";
   return defaultLocale;

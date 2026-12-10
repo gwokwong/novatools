@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
+import { getLocale } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { ToolPageShell } from "@/components/shared/tool-page-shell";
 import { PolicyClient } from "@/components/tools/policy-client";
 import { getToolPageContent } from "@/lib/i18n/tool-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getToolPageContent("policy");
-  return {
-    title: content.name,
-    description: content.intro,
-    alternates: { canonical: "/privacy-policy-generator" },
-  };
+  return pageMetadata("/privacy-policy-generator", await getLocale(), content.name, content.intro);
 }
 
 export default async function PolicyPage() {

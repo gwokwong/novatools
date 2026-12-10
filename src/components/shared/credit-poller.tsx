@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, LoaderCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
 import { apiGet } from "@/lib/client-api";
@@ -11,51 +11,62 @@ import { apiGet } from "@/lib/client-api";
  */
 export function CreditPoller({
   initialBalance,
-  expectedCredits,
+  initialCredits,
+  checkoutId,
 }: {
   initialBalance: number;
-  expectedCredits: number;
+  initialCredits: number;
+  checkoutId?: string;
 }) {
   const { t } = useI18n();
   const [balance, setBalance] = useState(initialBalance);
-  const [landed, setLanded] = useState(false);
-  const attempts = useRef(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [credits, setCredits] = useState(initialCredits);
+  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    const target = initialBalance + expectedCredits;
-    timerRef.current = setInterval(async () => {
-      attempts.current += 1;
-      if (attempts.current > 12) {
-        if (timerRef.current) clearInterval(timerRef.current);
+    if (!checkoutId || initialCredits > 0) return;
+    let stopped = false;
+    let attempts = 0;
+    const timer = setInterval(async () => {
+      attempts += 1;
+      if (attempts > 12) {
+        clearInterval(timer);
+        setTimedOut(true);
         return;
       }
       try {
-        const data = await apiGet<{ balance: number }>("/api/credits");
+        const data = await apiGet<{ balance: number; ledger: { reason: string; delta: number; meta: { checkoutId?: string } | null }[] }>("/api/credits");
+        if (stopped) return;
         setBalance(data.balance);
-        if (data.balance >= target) {
-          setLanded(true);
-          if (timerRef.current) clearInterval(timerRef.current);
+        const purchase = data.ledger.find((entry) => entry.reason === "purchase" && entry.meta?.checkoutId === checkoutId);
+        if (purchase && purchase.delta > 0) {
+          setCredits(purchase.delta);
+          clearInterval(timer);
         }
       } catch {
         // transient poll errors are fine
       }
     }, 2500);
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+      stopped = true;
+      clearInterval(timer);
     };
-  }, [initialBalance, expectedCredits]);
+  }, [checkoutId, initialCredits]);
 
-  if (landed) {
+  const confirmedCredits = initialCredits > 0 ? initialCredits : credits;
+  if (confirmedCredits > 0) {
     return (
       <p className="flex items-center justify-center gap-1.5 text-sm font-medium text-emerald-500">
         <CheckCircle2 className="size-4" />{" "}
         {t("billing.added", {
-          credits: expectedCredits.toLocaleString("en-US"),
-          balance: balance.toLocaleString("en-US"),
+          credits: confirmedCredits.toLocaleString("en-US"),
+          balance: (initialCredits > 0 ? initialBalance : balance).toLocaleString("en-US"),
         })}
       </p>
     );
+  }
+  if (timedOut || !checkoutId) {
+    return <p className="text-sm text-muted-foreground">{t("billing.pendingConfirmation")}</p>;
   }
   return (
     <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">

@@ -1,5 +1,5 @@
 import { getSession } from "@/lib/auth";
-import { getBalance } from "@/lib/credits";
+import { getCreditBalance } from "@/lib/credits";
 import { SideNav } from "./side-nav";
 import { SiteFooter } from "./site-footer";
 
@@ -10,12 +10,14 @@ import { SiteFooter } from "./site-footer";
  */
 export async function AppShell({ children }: { children: React.ReactNode }) {
   const session = await getSession();
-  const credits = session ? getBalance(session.userId) : 0;
+  // null (not 0) when the balance cannot be read: the shell wraps every
+  // page and must survive an API outage.
+  const credits = session ? await getCreditBalance() : null;
 
   return (
     <>
       <SideNav email={session?.email ?? null} credits={credits} />
-      <div className="flex min-h-dvh flex-col md:pl-[76px]">
+      <div className="flex min-h-dvh flex-col md:pl-[74px]">
         <div className="h-14 md:hidden" />
         <main className="flex-1">{children}</main>
         <SiteFooter />

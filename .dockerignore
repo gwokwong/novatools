@@ -1,0 +1,14 @@
+.git
+.next
+node_modules
+build
+data
+.env*
+**/.env*
+*.pem
+**/*.pem
+deploy/mysql-certs
+.codex
+.agents
+*.tsbuildinfo
+**/*.log

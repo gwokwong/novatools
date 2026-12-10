@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="card" x1="15" y1="7" x2="49" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#E6DDFF"/><stop offset="1" stop-color="#9E81E8"/></linearGradient>
+    <linearGradient id="face" x1="25" y1="16" x2="40" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE4BC"/><stop offset="1" stop-color="#EBA281"/></linearGradient>
+    <linearGradient id="suit" x1="21" y1="37" x2="45" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#B5B6FF"/><stop offset="1" stop-color="#6753CE"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dy="2" stdDeviation="1.5" flood-color="#292065" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <rect x="6" y="11" width="41" height="46" rx="8" transform="rotate(-10 26 34)" fill="#DD91CF"/>
+    <rect x="13" y="6" width="43" height="51" rx="8" transform="rotate(5 34 31)" fill="url(#card)"/>
+    <path d="M19 52C19 40 24 35 34 35C44 35 49 40 49 52V55H19Z" fill="url(#suit)"/>
+    <rect x="30" y="30" width="8" height="11" rx="3" fill="#EDAD8D"/>
+    <path d="M28 37L34 47L40 37" fill="#FFF6FF"/>
+    <ellipse cx="34" cy="24" rx="10" ry="12" fill="url(#face)"/>
+    <path d="M24 24C20 12 28 10 34 12C45 9 47 21 43 25L40 19C34 23 32 16 27 21L25 28Z" fill="#615089"/>
+    <path d="M19 11L42 13" stroke="#FFF1FF" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <path d="M53 2L55 8L61 10L55 12L53 18L51 12L45 10L51 8Z" fill="#FFE7A2"/>
+</svg>

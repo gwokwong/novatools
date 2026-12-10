@@ -1,0 +1,451 @@
+{
+  "capturedAt": "2026-12-08T19:18:35.723Z",
+  "base": "http://127.0.0.1:13231",
+  "fixtures": true,
+  "pages": [
+    {
+      "file": "desktop-home-zh.jpg",
+      "path": "/zh",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-home-en.jpg",
+      "path": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-remove-background.jpg",
+      "path": "/zh/remove-background",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-compliance.jpg",
+      "path": "/zh/ecommerce-image-compliance",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-headshot.jpg",
+      "path": "/zh/ai-headshot",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-detector.jpg",
+      "path": "/zh/ai-content-detector",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-humanize.jpg",
+      "path": "/zh/humanize-text",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-copy.jpg",
+      "path": "/zh/marketing-copy-generator",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-resume.jpg",
+      "path": "/zh/resume-optimizer",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-policy.jpg",
+      "path": "/zh/privacy-policy-generator",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-pricing.jpg",
+      "path": "/zh/pricing",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-login.jpg",
+      "path": "/login",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-signup.jpg",
+      "path": "/signup",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-verify-email.jpg",
+      "path": "/verify-email",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-dashboard-unverified.jpg",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-dashboard.jpg",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-billing.jpg",
+      "path": "/billing",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-dashboard-results.jpg",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "width": 1440,
+      "scrollWidth": 1440,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-home-zh.jpg",
+      "path": "/zh",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-home-en.jpg",
+      "path": "/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-remove-background.jpg",
+      "path": "/zh/remove-background",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-compliance.jpg",
+      "path": "/zh/ecommerce-image-compliance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-headshot.jpg",
+      "path": "/zh/ai-headshot",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-detector.jpg",
+      "path": "/zh/ai-content-detector",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-humanize.jpg",
+      "path": "/zh/humanize-text",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-copy.jpg",
+      "path": "/zh/marketing-copy-generator",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-resume.jpg",
+      "path": "/zh/resume-optimizer",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-policy.jpg",
+      "path": "/zh/privacy-policy-generator",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-pricing.jpg",
+      "path": "/zh/pricing",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-login.jpg",
+      "path": "/login",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-signup.jpg",
+      "path": "/signup",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-verify-email.jpg",
+      "path": "/verify-email",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-dashboard-unverified.jpg",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-dashboard.jpg",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-billing.jpg",
+      "path": "/billing",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "mobile-dashboard-results.jpg",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "width": 390,
+      "scrollWidth": 390,
+      "brokenImages": 0
+    },
+    {
+      "file": "desktop-home-preview.jpg",
+      "path": "/zh",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "file": "mobile-home-full.jpg",
+      "path": "/zh",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": true
+    },
+    {
+      "file": "mobile-navigation.jpg",
+      "path": "/zh",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "file": "desktop-verify-email-success.jpg",
+      "path": "/verify-email",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true
+    },
+    {
+      "file": "mobile-verify-email-success.jpg",
+      "path": "/verify-email",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": true
+    }
+  ],
+  "errors": [],
+  "timezone": "Asia/Shanghai",
+  "fixtureNotes": "Fictional local accounts; real verification API with preseeded tokens, no real email; saved result and usage records seeded solely for screenshots; no AI or payment calls."
+}

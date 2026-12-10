@@ -1,28 +1,25 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { useI18n } from "@/lib/i18n/provider";
+import { LIGHT_CLASS, saveTheme } from "@/lib/theme";
 
 /**
- * Stateless theme toggle: the current theme lives on <html class="light">,
- * so the icon visibility is pure CSS — no hydration state needed.
+ * Theme toggle. The current theme lives on <html class="light"> (see
+ * lib/theme), so the icon visibility is pure CSS and no React state is needed.
  */
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const { t } = useI18n();
+
   function toggle() {
-    const root = document.documentElement;
-    const next = !root.classList.contains("light");
-    root.classList.toggle("light", next);
-    try {
-      localStorage.setItem("nova-theme", next ? "light" : "dark");
-    } catch {
-      // ignore storage failures
-    }
+    saveTheme(!document.documentElement.classList.contains(LIGHT_CLASS));
   }
 
   return (
     <button
       onClick={toggle}
-      aria-label="Toggle theme"
-      title="Toggle theme"
+      aria-label={t("shell.toggleTheme")}
+      title={t("shell.toggleTheme")}
       className={
         compact
           ? "flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground"

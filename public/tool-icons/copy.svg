@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="horn" x1="12" y1="17" x2="45" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF1B3"/><stop offset="1" stop-color="#FFAE78"/></linearGradient>
+    <linearGradient id="rim" x1="35" y1="8" x2="48" y2="47" gradientUnits="userSpaceOnUse"><stop stop-color="#FCD5FF"/><stop offset="1" stop-color="#B277ED"/></linearGradient>
+    <linearGradient id="grip" x1="18" y1="37" x2="32" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#D8B9FF"/><stop offset="1" stop-color="#8C63CE"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dy="2" stdDeviation="1.5" flood-color="#292065" flood-opacity=".3"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M17 35L22 54C23 59 33 57 32 52L28 34Z" fill="url(#grip)"/>
+    <path d="M12 24L39 11L44 45L15 39C7 38 5 27 12 24Z" fill="#E78C6D"/>
+    <path d="M12 21L39 8L44 42L15 36C7 35 5 24 12 21Z" fill="url(#horn)"/>
+    <path d="M14 25L31 18" stroke="#FFF7D6" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="41" cy="25" rx="8" ry="18" transform="rotate(-9 41 25)" fill="url(#rim)"/>
+    <ellipse cx="42" cy="25" rx="4.5" ry="12" transform="rotate(-9 42 25)" fill="#9D5DAD"/>
+    <path d="M38 15C41 12 43 14 44 17" stroke="#FFE7FF" stroke-width="2" stroke-linecap="round"/>
+    <path d="M54 12L57 9M55 24H60M54 35L58 38" stroke="#FFE0A1" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

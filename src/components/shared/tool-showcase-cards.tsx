@@ -1,24 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/localized-link";
 import { ArrowUpRight } from "lucide-react";
 import { TOOL_COSTS } from "@/lib/pricing";
 import { tools } from "@/lib/site";
 import { useI18n } from "@/lib/i18n/provider";
-import { ToolIcon } from "./tool-icon";
+import { ToolArt } from "./tool-art";
+import { TOOL_GRADIENTS } from "@/lib/tool-design";
 import { cn } from "@/lib/utils";
 
 /** Per-tool gradient identity, ref: colorful feature cards on xiaowenan. */
-export const TOOL_GRADIENTS: Record<string, string> = {
-  "remove-bg": "from-cyan-400 via-sky-500 to-indigo-600",
-  compliance: "from-emerald-400 via-teal-500 to-cyan-600",
-  headshot: "from-amber-400 via-orange-500 to-rose-500",
-  detect: "from-violet-400 via-purple-500 to-fuchsia-600",
-  humanize: "from-blue-400 via-indigo-500 to-violet-600",
-  copy: "from-orange-400 via-red-500 to-pink-600",
-  resume: "from-lime-400 via-emerald-500 to-teal-600",
-  policy: "from-indigo-400 via-blue-500 to-sky-600",
-};
 
 export function costLabel(
   t: (p: string, v?: Record<string, string | number>) => string,
@@ -34,17 +25,17 @@ export function costLabel(
 export function ToolShowcaseCards() {
   const { t } = useI18n();
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16">
-      <div className="mb-8 text-center">
-        <h2 className="text-2xl font-bold sm:text-3xl">{t("home.pickTitle")}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{t("home.pickSubtitle")}</p>
+    <section id="tools" className="mx-auto max-w-6xl scroll-mt-8 px-5 py-14 sm:px-8">
+      <div className="mb-8">
+        <h2 className="text-[28px] font-[850] leading-[1.2]">{t("home.pickTitle")}</h2>
+        <p className="mt-3 text-base text-muted-foreground">{t("home.pickSubtitle")}</p>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {tools.map((tool) => (
           <Link
             key={tool.key}
             href={tool.href}
-            className="group relative flex aspect-[4/5] flex-col overflow-hidden rounded-2xl p-3 transition-transform hover:-translate-y-1"
+            className="group relative flex min-h-64 flex-col justify-end overflow-hidden rounded-2xl border border-white/10 p-5 shadow-sm transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             <div
               className={cn(
@@ -57,20 +48,22 @@ export function ToolShowcaseCards() {
               className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_0%,rgba(255,255,255,0.35),transparent)]"
               aria-hidden
             />
-            <ToolIcon
+            <ToolArt
               name={tool.icon}
-              className="relative size-7 text-white drop-shadow"
+              className="absolute right-3 top-3 size-28 drop-shadow-lg transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
             />
-            <div className="relative mt-auto">
-              <p className="text-sm font-semibold leading-tight text-white drop-shadow">
+            <div className="absolute inset-0 bg-linear-to-t from-black/65 via-black/15 to-transparent" aria-hidden />
+            <div className="relative">
+              <p className="pr-6 text-lg font-semibold leading-snug text-white sm:text-xl">
                 {t(`tools.${tool.key}.name`)}
               </p>
-              <p className="mt-1 inline-block rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-medium text-white/90">
+              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/85">{t(`tools.${tool.key}.intro`)}</p>
+              <p className="mt-4 inline-block rounded-full bg-white/15 px-3 py-1.5 text-sm font-medium text-white/90">
                 {costLabel(t, tool.key)}
               </p>
             </div>
             <span
-              className="absolute bottom-3 right-3 flex size-7 items-center justify-center rounded-full bg-white/90 text-zinc-900 opacity-0 shadow transition-opacity group-hover:opacity-100"
+              className="absolute bottom-5 right-5 flex size-8 items-center justify-center rounded-full bg-white/90 text-zinc-900 opacity-0 shadow transition-opacity group-hover:opacity-100"
               aria-hidden
             >
               <ArrowUpRight className="size-4" />

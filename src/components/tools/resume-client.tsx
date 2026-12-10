@@ -69,6 +69,7 @@ function renderMarkdown(md: string): string {
 
 export function ResumeClient() {
   const { t } = useI18n();
+  const [mode, setMode] = useState<"optimize" | "generate">("optimize");
   const [resume, setResume] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [targetRole, setTargetRole] = useState("");
@@ -86,6 +87,7 @@ export function ResumeClient() {
         resume,
         jobDescription,
         targetRole,
+        mode,
       });
       setResult(data.result);
       toast.success(
@@ -102,21 +104,30 @@ export function ResumeClient() {
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("tools.resume.client.modeLabel")}>
+        {(["optimize", "generate"] as const).map((value) => (
+          <Button key={value} type="button" variant={mode === value ? "default" : "outline"} aria-pressed={mode === value} onClick={() => { setMode(value); setResult(null); }}>
+            {t(`tools.resume.client.${value}Mode`)}
+          </Button>
+        ))}
+      </div>
       <div className="space-y-2">
         <Label>{t(`${ns}.targetRole`)}</Label>
         <Input
           value={targetRole}
+          maxLength={200}
           onChange={(e) => setTargetRole(e.target.value)}
           placeholder={t(`${ns}.targetRolePh`)}
         />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <Label>{t(`${ns}.resumeLabel`)}</Label>
+          <Label>{t(`${ns}.${mode === "generate" ? "notesLabel" : "resumeLabel"}`)}</Label>
           <Textarea
             value={resume}
+            maxLength={60000}
             onChange={(e) => setResume(e.target.value)}
-            placeholder={t(`${ns}.resumePh`)}
+            placeholder={t(`${ns}.${mode === "generate" ? "notesPh" : "resumePh"}`)}
             className="min-h-64"
           />
         </div>
@@ -124,21 +135,22 @@ export function ResumeClient() {
           <Label>{t(`${ns}.jdLabel`)}</Label>
           <Textarea
             value={jobDescription}
+            maxLength={30000}
             onChange={(e) => setJobDescription(e.target.value)}
             placeholder={t(`${ns}.jdPh`)}
             className="min-h-64"
           />
         </div>
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">{t(`${ns}.costLine`)}</p>
-        <Button onClick={run} disabled={busy}>
+        <Button onClick={run} disabled={busy} className="h-auto min-h-10 whitespace-normal text-left">
           {busy ? (
             <>
               <LoaderCircle className="animate-spin" /> {t(`${ns}.running`)}
             </>
           ) : (
-            t(`${ns}.button`)
+            t(`${ns}.${mode === "generate" ? "generateButton" : "button"}`)
           )}
         </Button>
       </div>
@@ -177,7 +189,7 @@ export function ResumeClient() {
                             : "secondary"
                       }
                     >
-                      {iss.severity}
+                      {t(`${ns}.severities.${iss.severity}`)}
                     </Badge>
                     <span className="ml-2 font-medium">{iss.issue}</span>
                     <p className="mt-1 text-muted-foreground">→ {iss.fix}</p>

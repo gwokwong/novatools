@@ -12,6 +12,14 @@ import { cn } from "@/lib/utils";
 
 const SITE_TYPE_IDS = ["website", "saas", "ecommerce", "mobile-app", "blog"] as const;
 const DATA_IDS = ["analytics", "cookies", "payment", "account", "marketing"] as const;
+/** Mirrors the API's field limits, so overshooting fails in the form rather than on the server. */
+const MAX_LENGTH = { company: 200, website: 300, email: 200 };
+
+const chip = (on: boolean) =>
+  cn(
+    "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+    on ? "border-primary bg-accent text-primary" : "text-muted-foreground hover:border-primary/50",
+  );
 
 export function PolicyClient() {
   const { t } = useI18n();
@@ -25,12 +33,16 @@ export function PolicyClient() {
   const [privacy, setPrivacy] = useState<string | null>(null);
   const [terms, setTerms] = useState<string | null>(null);
 
+  // The API needs all three; checking here keeps its field-level error text
+  // from ever reaching the user.
+  const ready = Boolean(companyName.trim()) && dataCollected.length > 0 && jurisdictions.length > 0;
+
   function toggle(list: string[], set: (v: string[]) => void, id: string) {
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   }
 
   async function run() {
-    if (!companyName || jurisdictions.length === 0) {
+    if (!ready) {
       toast.error(t("tools.policy.client.fillError"));
       return;
     }
@@ -62,25 +74,31 @@ export function PolicyClient() {
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-2">
-          <Label>{t(`${ns}.company`)}</Label>
+          <Label htmlFor="policy-company">{t(`${ns}.company`)}</Label>
           <Input
+            id="policy-company"
             value={companyName}
+            maxLength={MAX_LENGTH.company}
             onChange={(e) => setCompanyName(e.target.value)}
             placeholder={t(`${ns}.companyPh`)}
           />
         </div>
         <div className="space-y-2">
-          <Label>{t(`${ns}.website`)}</Label>
+          <Label htmlFor="policy-website">{t(`${ns}.website`)}</Label>
           <Input
+            id="policy-website"
             value={website}
+            maxLength={MAX_LENGTH.website}
             onChange={(e) => setWebsite(e.target.value)}
             placeholder={t(`${ns}.websitePh`)}
           />
         </div>
         <div className="space-y-2">
-          <Label>{t(`${ns}.contactEmail`)}</Label>
+          <Label htmlFor="policy-email">{t(`${ns}.contactEmail`)}</Label>
           <Input
+            id="policy-email"
             value={contactEmail}
+            maxLength={MAX_LENGTH.email}
             onChange={(e) => setContactEmail(e.target.value)}
             placeholder={t(`${ns}.contactEmailPh`)}
             type="email"
@@ -95,13 +113,9 @@ export function PolicyClient() {
             <button
               key={id}
               type="button"
+              aria-pressed={siteType === id}
               onClick={() => setSiteType(id)}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                siteType === id
-                  ? "border-primary bg-accent text-primary"
-                  : "text-muted-foreground hover:border-primary/50",
-              )}
+              className={chip(siteType === id)}
             >
               {t(`${ns}.siteTypes.${id}`)}
             </button>
@@ -117,13 +131,9 @@ export function PolicyClient() {
               <button
                 key={id}
                 type="button"
+                aria-pressed={dataCollected.includes(id)}
                 onClick={() => toggle(dataCollected, setDataCollected, id)}
-                className={cn(
-                  "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                  dataCollected.includes(id)
-                    ? "border-primary bg-accent text-primary"
-                    : "text-muted-foreground hover:border-primary/50",
-                )}
+                className={chip(dataCollected.includes(id))}
               >
                 {t(`${ns}.dataOptions.${id}`)}
               </button>
@@ -137,13 +147,9 @@ export function PolicyClient() {
               <button
                 key={j}
                 type="button"
+                aria-pressed={jurisdictions.includes(j)}
                 onClick={() => toggle(jurisdictions, setJurisdictions, j)}
-                className={cn(
-                  "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                  jurisdictions.includes(j)
-                    ? "border-primary bg-accent text-primary"
-                    : "text-muted-foreground hover:border-primary/50",
-                )}
+                className={chip(jurisdictions.includes(j))}
               >
                 {j.toUpperCase()}
               </button>
@@ -152,7 +158,7 @@ export function PolicyClient() {
         </div>
       </div>
 
-      <Button onClick={run} disabled={busy || !companyName} className="w-full">
+      <Button onClick={run} disabled={busy || !ready} className="w-full">
         {busy ? (
           <>
             <LoaderCircle className="animate-spin" /> {t(`${ns}.running`)}
@@ -165,12 +171,13 @@ export function PolicyClient() {
       {(privacy || terms) && (
         <div className="space-y-4">
           {[
-            { title: "Privacy Policy", content: privacy },
-            { title: "Terms of Service", content: terms },
+            // ASCII file names regardless of the display language.
+            { slug: "privacy-policy", title: t("legal.privacyTitle"), content: privacy },
+            { slug: "terms-of-service", title: t("legal.termsTitle"), content: terms },
           ].map(
             (doc) =>
               doc.content && (
-                <div key={doc.title} className="rounded-xl border">
+                <div key={doc.slug} className="rounded-xl border">
                   <div className="flex items-center justify-between border-b p-3">
                     <p className="font-semibold">{doc.title}</p>
                     <div className="flex gap-1">
@@ -190,7 +197,7 @@ export function PolicyClient() {
                         onClick={() =>
                           downloadText(
                             doc.content!,
-                            `${doc.title.toLowerCase().replace(/ /g, "-")}.md`,
+                            `${doc.slug}.md`,
                             "text/markdown",
                           )
                         }

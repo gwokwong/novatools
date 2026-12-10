@@ -44,13 +44,17 @@ export function ComplianceClient() {
   const [marketplace, setMarketplace] = useState("amazon");
   const [analysis, setAnalysis] = useState<ComplianceResult | null>(null);
   const [fixedDataUrl, setFixedDataUrl] = useState<string | null>(null);
+  const [fixedUrl, setFixedUrl] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [fixing, setFixing] = useState(false);
+  const busy = analyzing || fixing || downloading;
 
   function handleFiles(files: UploadedImage[]) {
     setImage(files[0] ?? null);
     setAnalysis(null);
     setFixedDataUrl(null);
+    setFixedUrl(null);
   }
 
   async function analyze() {
@@ -76,18 +80,34 @@ export function ComplianceClient() {
   async function fix() {
     if (!image) return;
     setFixing(true);
+    setFixedDataUrl(null);
+    setFixedUrl(null);
     try {
       const data = await apiPost<{ imageUrl: string }>("/api/tools/compliance", {
         imageBase64: dataUrlToBase64(image.base64),
         mimeType: mimeTypeFromDataUrl(image.base64),
         marketplace,
       }, "PUT");
-      setFixedDataUrl(await fetchAsDataUrl(data.imageUrl));
       toast.success(t("tools.compliance.client.fixedToast"));
+      setFixedUrl(data.imageUrl);
     } catch {
-      // handled
+      // toast already shown by apiPost
     } finally {
       setFixing(false);
+    }
+  }
+
+  async function download() {
+    if (!fixedUrl) return;
+    setDownloading(true);
+    try {
+      const dataUrl = fixedDataUrl ?? await fetchAsDataUrl(fixedUrl);
+      setFixedDataUrl(dataUrl);
+      downloadDataUrl(dataUrl, `${marketplace}-ready.jpg`);
+    } catch {
+      toast.error(t("toasts.networkError"));
+    } finally {
+      setDownloading(false);
     }
   }
 
@@ -106,8 +126,18 @@ export function ComplianceClient() {
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label>{c(`${ns}.marketplace`)}</Label>
-          <Select value={marketplace} onValueChange={setMarketplace}>
-            <SelectTrigger>
+          {/* A verdict belongs to one marketplace: drop it as soon as that changes. */}
+          <Select
+            disabled={busy}
+            value={marketplace}
+            onValueChange={(value) => {
+              setMarketplace(value);
+              setAnalysis(null);
+              setFixedDataUrl(null);
+              setFixedUrl(null);
+            }}
+          >
+            <SelectTrigger aria-label={c(`${ns}.marketplace`)}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -122,12 +152,13 @@ export function ComplianceClient() {
       </div>
 
       <UploadZone
+        disabled={busy}
         onFiles={handleFiles}
         label={c(`${ns}.uploadLabel`)}
         hint={c(`${ns}.uploadHint`)}
       />
 
-      <Button onClick={analyze} disabled={!image || analyzing} className="w-full">
+      <Button onClick={analyze} disabled={!image || busy} className="w-full">
         {analyzing ? (
           <>
             <LoaderCircle className="animate-spin" /> {c(`${ns}.checking`)}
@@ -143,7 +174,9 @@ export function ComplianceClient() {
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-5 text-primary" />
               <span className="font-semibold">{c(`${ns}.score`)}</span>
-              <Badge variant={verdictColor}>{analysis.verdict}</Badge>
+              <Badge variant={verdictColor}>
+                {c(`tools.compliance.client.verdicts.${analysis.verdict}`)}
+              </Badge>
             </div>
             <span className="text-2xl font-bold">{analysis.score}/100</span>
           </div>
@@ -165,7 +198,7 @@ export function ComplianceClient() {
                             : "secondary"
                       }
                     >
-                      {issue.severity}
+                      {c(`tools.compliance.client.severities.${issue.severity}`)}
                     </Badge>
                     <span className="font-medium">{issue.rule}</span>
                   </div>
@@ -174,7 +207,7 @@ export function ComplianceClient() {
               ))}
             </ul>
           )}
-          <Button variant="outline" className="w-full" onClick={fix} disabled={fixing}>
+          <Button variant="outline" className="w-full" onClick={fix} disabled={busy}>
             {fixing ? (
               <>
                 <LoaderCircle className="animate-spin" /> {c(`${ns}.fixing`)}
@@ -189,18 +222,19 @@ export function ComplianceClient() {
         </div>
       )}
 
-      {fixedDataUrl && (
+      {fixedUrl && (
         <div className="flex flex-col items-center gap-3 rounded-xl border p-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={fixedDataUrl}
+            src={fixedDataUrl ?? fixedUrl}
             alt="fixed product image"
             className="max-h-80 rounded-lg border object-contain"
           />
           <Button
             variant="outline"
             size="sm"
-            onClick={() => downloadDataUrl(fixedDataUrl, `${marketplace}-ready.jpg`)}
+            disabled={busy}
+            onClick={() => void download()}
           >
             <Download className="size-4" />{" "}
             {c(`${ns}.downloadFixed`, { marketplace })}

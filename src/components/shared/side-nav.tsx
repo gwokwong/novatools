@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shared/localized-link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import {
   Coins,
   LayoutDashboard,
@@ -14,13 +15,17 @@ import {
 } from "lucide-react";
 import { site, tools } from "@/lib/site";
 import { useI18n } from "@/lib/i18n/provider";
-import { ToolIcon } from "./tool-icon";
+import { ToolArt } from "./tool-art";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageToggle } from "./language-toggle";
+import styles from "./side-nav.module.css";
+import { apiErrorMessage } from "@/lib/client-api";
+import { unlocalizedPath } from "@/lib/i18n/routing";
 
 interface SideNavProps {
   email: string | null;
-  credits: number;
+  /** null when the balance could not be read; shown as a dash, never as 0. */
+  credits: number | null;
 }
 
 function NavLink({
@@ -43,43 +48,21 @@ function NavLink({
       href={href}
       onClick={onNavigate}
       title={label}
-      className={
-        withText
-          ? `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-              active
-                ? "bg-accent text-accent-foreground font-medium"
-                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-            }`
-          : `group flex w-full flex-col items-center gap-1 rounded-xl py-2 transition-colors ${
-              active
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-            }`
-      }
+      aria-current={active ? "page" : undefined}
+      className={`${styles.navLink} ${withText ? styles.drawerLink : styles.railLink}`}
     >
-      <span
-        className={
-          withText
-            ? ""
-            : `flex size-8 items-center justify-center rounded-lg transition-colors ${
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : "group-hover:text-foreground"
-              }`
-        }
-      >
-        {icon}
-      </span>
-      <span className={withText ? "" : "text-[10px] leading-none"}>{label}</span>
+      <span className={styles.navIcon}>{icon}</span>
+      <span className={withText ? "" : styles.railLabel}>{label}</span>
     </Link>
   );
 }
 
 export function SideNav({ email, credits }: SideNavProps) {
-  const pathname = usePathname();
+  const pathname = unlocalizedPath(usePathname());
   const router = useRouter();
   const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const balance = credits === null ? "—" : credits.toLocaleString("en-US");
 
   const navItems = [
     ...(email
@@ -87,7 +70,7 @@ export function SideNav({ email, credits }: SideNavProps) {
           {
             href: "/dashboard",
             label: t("common.dashboard"),
-            icon: <LayoutDashboard className="size-4" />,
+            icon: <LayoutDashboard className="size-7" />,
             active: pathname.startsWith("/dashboard"),
           },
         ]
@@ -95,44 +78,57 @@ export function SideNav({ email, credits }: SideNavProps) {
     ...tools.map((tool) => ({
       href: tool.href,
       label: t(`tools.${tool.key}.nav`),
-      icon: <ToolIcon name={tool.icon} className="size-4" />,
+      icon: <ToolArt name={tool.icon} className={styles.toolIcon} />,
       active: pathname === tool.href,
     })),
   ];
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setDrawerOpen(false);
-    router.push("/");
-    router.refresh();
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok && response.status !== 401) {
+        toast.error(await apiErrorMessage(response, t("toasts.networkError")));
+        return;
+      }
+      setDrawerOpen(false);
+      router.push("/");
+      router.refresh();
+    } catch {
+      toast.error(t("toasts.networkError"));
+    }
   }
 
   /* ------- desktop rail ------- */
   const rail = (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center border-r border-border/60 bg-background/80 backdrop-blur md:flex">
-      <Link href="/" className="mt-4 mb-2" title={site.name}>
-        <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400 shadow-lg shadow-fuchsia-500/25">
+    <aside className={`${styles.rail} fixed inset-y-0 left-0 z-40 hidden w-[74px] flex-col items-center overflow-hidden border-r md:flex`}>
+      <Link href="/" className="mt-4 mb-2 shrink-0" title={site.name}>
+        <span className={`${styles.brandMark} flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400`}>
           <Sparkles className="size-5 text-white" />
         </span>
       </Link>
 
-      <nav className="mt-4 flex w-full flex-1 flex-col items-center gap-1 px-1.5">
+      {/* Only the tool list scrolls. On viewports shorter than the rail the
+          language and theme controls below must stay reachable, not be pushed
+          off-screen with no visible scrollbar to hint at them. */}
+      <nav aria-label={t("shell.openMenu")} className="mt-4 flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto px-1.5 pb-1.5 [scrollbar-width:none]">
         {navItems.map((item) => (
           <NavLink key={item.href} {...item} />
         ))}
       </nav>
 
-      <div className="flex w-full flex-col items-center gap-1 px-1.5 pb-4">
+      <div className="flex w-full shrink-0 flex-col items-center gap-1 px-1.5 pb-4">
         {email ? (
           <Link
             href="/billing"
-            title={t("shell.topUp", { credits: credits.toLocaleString("en-US") })}
+            title={
+              credits === null
+                ? t("common.buyCredits")
+                : t("shell.topUp", { credits: balance })
+            }
             className="flex w-full flex-col items-center gap-0.5 rounded-xl py-2 text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
           >
             <Coins className="size-4 text-amber-400" />
-            <span className="text-[10px] font-semibold leading-none">
-              {credits.toLocaleString("en-US")}
-            </span>
+            <span className="text-xs font-semibold leading-4">{balance}</span>
           </Link>
         ) : (
           <Link
@@ -141,11 +137,21 @@ export function SideNav({ email, credits }: SideNavProps) {
             className="flex w-full flex-col items-center gap-0.5 rounded-xl py-2 text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
           >
             <LogIn className="size-4" />
-            <span className="text-[10px] leading-none">{t("shell.login")}</span>
+            <span className="text-xs leading-4">{t("shell.login")}</span>
           </Link>
         )}
         <LanguageToggle compact />
         <ThemeToggle />
+        {email && (
+          <button
+            onClick={logout}
+            aria-label={t("shell.logout")}
+            title={t("shell.logout")}
+            className="flex size-10 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            <LogOut className="size-4" />
+          </button>
+        )}
       </div>
     </aside>
   );
@@ -154,7 +160,7 @@ export function SideNav({ email, credits }: SideNavProps) {
   const mobileBar = (
     <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-border/60 bg-background/85 px-4 backdrop-blur md:hidden">
       <Link href="/" className="flex items-center gap-2 font-bold">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400">
+        <span className={`${styles.brandMark} flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400`}>
           <Sparkles className="size-4 text-white" />
         </span>
         {site.name}
@@ -166,7 +172,7 @@ export function SideNav({ email, credits }: SideNavProps) {
             className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-semibold text-muted-foreground"
           >
             <Coins className="size-4 text-amber-400" />
-            {credits.toLocaleString("en-US")}
+            {balance}
           </Link>
         )}
         <ThemeToggle compact />
@@ -188,9 +194,9 @@ export function SideNav({ email, credits }: SideNavProps) {
         onClick={() => setDrawerOpen(false)}
       />
       <div className="absolute inset-y-0 left-0 flex w-64 flex-col border-r border-border bg-background p-4">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex shrink-0 items-center justify-between">
           <span className="flex items-center gap-2 font-bold">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400">
+            <span className={`${styles.brandMark} flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400`}>
               <Sparkles className="size-4 text-white" />
             </span>
             {site.name}
@@ -203,12 +209,12 @@ export function SideNav({ email, credits }: SideNavProps) {
             <X className="size-5" />
           </button>
         </div>
-        <nav className="flex flex-1 flex-col gap-1">
+        <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           {navItems.map((item) => (
             <NavLink key={item.href} {...item} withText onNavigate={() => setDrawerOpen(false)} />
           ))}
         </nav>
-        <div className="mt-4 border-t border-border pt-3">
+        <div className="mt-4 shrink-0 border-t border-border pt-3">
           {email ? (
             <div className="flex items-center justify-between">
               <Link
@@ -217,7 +223,7 @@ export function SideNav({ email, credits }: SideNavProps) {
                 className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-accent"
               >
                 <Coins className="size-4 text-amber-400" />
-                {credits.toLocaleString("en-US")} {t("shell.creditsSuffix")}
+                {balance} {t("shell.creditsSuffix")}
               </Link>
               <button
                 onClick={logout}

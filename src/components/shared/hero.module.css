@@ -1,0 +1,87 @@
+.hero { color: var(--hero-foreground); }
+.badge { border-color: var(--hero-border); background: var(--hero-badge); }
+.subtitle { color: var(--hero-muted); }
+.title {
+  font-family: Inter, "Microsoft YaHei", Arial, sans-serif;
+  font-size: clamp(44px, 5.35vw, 78px);
+  font-weight: 950;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.secondaryButton { border-color: var(--hero-border); }
+.secondaryButton:hover { background: var(--hero-badge); }
+
+.workbenchButton {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  min-height: 58px;
+  min-width: 210px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 34px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 100px;
+  background: #000;
+  color: #fff;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  transform: translateZ(0);
+  transition: transform 300ms, box-shadow 300ms;
+}
+
+.workbenchButton:active { transform: translateY(1px); }
+.buttonLabel { font-size: 16px; font-weight: 650; line-height: 1; }
+.shimmerContainer {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  container-type: size;
+  filter: blur(2px);
+}
+.shimmerSlide {
+  position: absolute;
+  inset: 0;
+  height: 100cqh;
+  aspect-ratio: 1;
+  animation: shimmer-slide 3s ease-in-out infinite alternate;
+}
+.shimmerSpin {
+  position: absolute;
+  inset: -100%;
+  background: conic-gradient(from 225deg, transparent 0, #fff 90deg, transparent 90deg);
+  animation: shimmer-spin 6s linear infinite;
+}
+.buttonInner { position: absolute; inset: 2px; z-index: -1; border-radius: inherit; background: #000; }
+.buttonHighlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 -8px 10px rgb(255 255 255 / 0.12);
+  transition: box-shadow 300ms;
+  pointer-events: none;
+}
+.workbenchButton:hover .buttonHighlight { box-shadow: inset 0 -6px 10px rgb(255 255 255 / 0.25); }
+.workbenchButton:active .buttonHighlight { box-shadow: inset 0 -10px 10px rgb(255 255 255 / 0.25); }
+
+@keyframes shimmer-slide {
+  to { transform: translateX(calc(100cqw - 100%)); }
+}
+@keyframes shimmer-spin {
+  0% { transform: rotate(0deg); }
+  15%, 35% { transform: rotate(90deg); }
+  65%, 85% { transform: rotate(270deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 767px) {
+  .title { font-size: clamp(24px, 7vw, 46px); }
+  .workbenchButton { min-height: 54px; min-width: 190px; padding: 0 28px; }
+  .secondaryButton { height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmerSlide, .shimmerSpin { animation: none; }
+  .workbenchButton, .buttonHighlight { transition: none; }
+}
